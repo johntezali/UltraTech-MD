@@ -1,0 +1,48 @@
+name: Store original UltraTech-MD backup
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  mirror-original:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout private backup repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Checkout original clean source snapshot
+        uses: actions/checkout@v4
+        with:
+          repository: johntezali56/UltraTech-MD
+          ref: db1334b5a862317cb8c1bb0e6449aed434366e36
+          path: source
+          fetch-depth: 1
+
+      - name: Replace backup contents with the clean source
+        run: |
+          rsync -a --delete --exclude='.git' source/ ./
+          rm -rf source
+          cat > .BACKUP-INFO.md <<'EOF'
+          # UltraTech-MD original source backup
+
+          This private repository stores the clean, unobfuscated source snapshot.
+          Source repository: https://github.com/johntezali56/UltraTech-MD
+          Source commit: db1334b5a862317cb8c1bb0e6449aed434366e36
+          This snapshot was taken before the obfuscation workflow and build changes.
+          Runtime secrets, .env files, and WhatsApp session credentials are not included.
+          EOF
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Backup already matches the selected source snapshot."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Store clean original UltraTech-MD source backup"
+          git push origin HEAD:main
