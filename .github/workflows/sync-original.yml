@@ -26,8 +26,10 @@ jobs:
 
       - name: Replace backup contents with the clean source
         run: |
-          rsync -a --delete --exclude='.git' source/ ./
+          mkdir -p "$RUNNER_TEMP/original-source"
+          cp -a source/. "$RUNNER_TEMP/original-source/"
           rm -rf source
+          rsync -a --delete --exclude='.git' "$RUNNER_TEMP/original-source/" ./
           cat > .BACKUP-INFO.md <<'EOF'
           # UltraTech-MD original source backup
 
