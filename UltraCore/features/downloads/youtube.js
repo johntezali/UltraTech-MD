@@ -30,10 +30,38 @@ async function transcode(buffer, mode) {
 }
 
 const pending = new Map();
+const replyListeners = new Map();
+
+function getReplyText(message) {
+  const content = message?.message || {};
+  return String(
+    content.conversation ||
+    content.extendedTextMessage?.text ||
+    content.imageMessage?.caption ||
+    content.videoMessage?.caption ||
+    content.documentMessage?.caption ||
+    content.buttonsResponseMessage?.selectedButtonId ||
+    content.templateButtonReplyMessage?.selectedId ||
+    content.listResponseMessage?.singleSelectReply?.selectedRowId ||
+    ''
+  ).trim();
+}
+
+function getQuotedMessageId(message) {
+  const content = message?.message || {};
+  return content.extendedTextMessage?.contextInfo?.stanzaId ||
+    content.imageMessage?.contextInfo?.stanzaId ||
+    content.videoMessage?.contextInfo?.stanzaId ||
+    content.documentMessage?.contextInfo?.stanzaId ||
+    content.buttonsResponseMessage?.contextInfo?.stanzaId ||
+    content.templateButtonReplyMessage?.contextInfo?.stanzaId ||
+    content.listResponseMessage?.contextInfo?.stanzaId ||
+    null;
+}
 
 async function sendFormatChoices(client, m, message, prefix) {
   try {
-    await client.sendMessage(m.chat, {
+    return await client.sendMessage(m.chat, {
       text: message,
       title: 'Choose YouTube format',
       footer: 'UltraTech-MD',
@@ -43,7 +71,7 @@ async function sendFormatChoices(client, m, message, prefix) {
       ]
     }, { quoted: m });
   } catch {
-    await sendInteractive(client, m, message + '\n\nReply with ' + prefix + 'youtube 1 for video or ' + prefix + 'youtube 2 for MP3.');
+    return sendInteractive(client, m, message + '\n\nReply with ' + prefix + 'youtube 1 for video or ' + prefix + 'youtube 2 for MP3.');
   }
 }
 
@@ -58,15 +86,9 @@ export default {
     const key = String(m.chat) + ':' + String(m.sender || m.participant || m.key?.participant || m.chat);
 
     try {
-      if (input === '1' || input === '2') {
-        const selected = pending.get(key);
-        if (!selected) {
-          return sendInteractive(client, m, 'No pending YouTube result. Run ' + commandPrefix + 'youtube followed by a song or video title first.');
-        }
-        pending.delete(key);
-        await client.sendMessage(m.chat, { react: { text: '⌛', key: m.key } }).catch(() => {});
-
-        const audio = input === '2';
+      const deliverSelected = async (selected, choice, quoted = m) => {
+        await client.sendMessage(m.chat, { react: { text: '⌛', key: quoted.key || m.key } }).catch(() => {});
+        const audio = choice === '2';
         const { buffer: sourceBuffer, result } = await cypherxDownload(selected.url, audio ? 'audio' : 'video');
         const buffer = await transcode(sourceBuffer, audio ? 'audio' : 'video');
         const title = String(result.title || selected.title || 'YouTube media').slice(0, 100);
@@ -76,20 +98,43 @@ export default {
 
         if (audio) {
           await client.sendMessage(m.chat, {
-            audio: buffer,
-            mimetype: 'audio/mpeg',
-            fileName: cleanFilename(title, '.mp3'),
-            ptt: false
-          }, { quoted: m });
+            audio: buffer, mimetype: 'audio/mpeg',
+            fileName: cleanFilename(title, '.mp3'), ptt: false
+          }, { quoted });
         } else {
           await client.sendMessage(m.chat, {
-            video: buffer,
-            mimetype: 'video/mp4',
-            fileName: cleanFilename(title, '.mp4'),
-            caption
-          }, { quoted: m });
+            video: buffer, mimetype: 'video/mp4',
+            fileName: cleanFilename(title, '.mp4'), caption
+          }, { quoted });
         }
-        await client.sendMessage(m.chat, { react: { text: '✅', key: m.key } }).catch(() => {});
+        await client.sendMessage(m.chat, { react: { text: '✅', key: quoted.key || m.key } }).catch(() => {});
+      };
+
+      const choiceMatch = input.match(/^(?:[+.!/#]?youtube\s+)?([12])(?:\s*[•.)-].*)?$/i);
+      const inlineMatch = input.match(/^([12])\s+(.+)$/s);
+      const choice = choiceMatch?.[1] || inlineMatch?.[1];
+      const inlineQuery = inlineMatch?.[2]?.trim();
+
+      if (choice && !inlineQuery) {
+        const selected = pending.get(key);
+        if (!selected) {
+          return sendInteractive(client, m, 'No pending YouTube result. Run ' + commandPrefix + 'youtube followed by a song or video title first.');
+        }
+        pending.delete(key);
+        const activeReply = replyListeners.get(key);
+        if (activeReply) {
+          client.ev?.off?.('messages.upsert', activeReply.handler);
+          clearTimeout(activeReply.timer);
+          replyListeners.delete(key);
+        }
+        await deliverSelected(selected, choice);
+        return;
+      }
+
+      if (inlineQuery) {
+        const results = await cypherxSearch('youtube', inlineQuery, 5);
+        if (!results.length) throw new Error('No YouTube results were returned for that search.');
+        await deliverSelected(results[0], choice);
         return;
       }
 
@@ -111,7 +156,54 @@ export default {
       const message = '╭─❏ 「 YOUTUBE 」\n│ 🎵 ' + item.title +
         (item.author ? '\n│ 👤 ' + item.author : '') +
         '\n╰───────────────\nReply with:\n1️⃣ Video (480p)\n2️⃣ Audio (MP3)\n\nUse ' + commandPrefix + 'youtube 1 or ' + commandPrefix + 'youtube 2.';
-      await sendFormatChoices(client, m, message, commandPrefix);
+      const promptMessage = await sendFormatChoices(client, m, message, commandPrefix);
+      const promptId = promptMessage?.key?.id;
+
+      if (promptId && client.ev?.on) {
+        const previous = replyListeners.get(key);
+        if (previous) {
+          client.ev.off?.('messages.upsert', previous.handler);
+          clearTimeout(previous.timer);
+        }
+
+        const handler = async ({ messages = [] } = {}) => {
+          for (const incoming of messages) {
+            if (incoming.key?.fromMe || incoming.key?.remoteJid !== m.chat) continue;
+            if (getQuotedMessageId(incoming) !== promptId) continue;
+            const reply = getReplyText(incoming);
+            if (reply !== '1' && reply !== '2') continue;
+
+            client.ev.off?.('messages.upsert', handler);
+            const active = replyListeners.get(key);
+            if (active?.handler === handler) {
+              clearTimeout(active.timer);
+              replyListeners.delete(key);
+            }
+            pending.delete(key);
+            const replyMessage = {
+              chat: incoming.key.remoteJid,
+              sender: incoming.key.participant || incoming.key.remoteJid,
+              key: incoming.key,
+              message: incoming.message
+            };
+            try {
+              await deliverSelected(item, reply, replyMessage);
+            } catch (error) {
+              console.error('[YouTube Reply Download]', error);
+              await client.sendMessage(m.chat, { react: { text: '❌', key: incoming.key } }).catch(() => {});
+              await sendInteractive(client, replyMessage, 'YouTube failed: ' + String(error?.message || error).slice(0, 250));
+            }
+            return;
+          }
+        };
+
+        const timer = setTimeout(() => {
+          client.ev.off?.('messages.upsert', handler);
+          if (replyListeners.get(key)?.handler === handler) replyListeners.delete(key);
+        }, 10 * 60 * 1000);
+        replyListeners.set(key, { handler, timer });
+        client.ev.on('messages.upsert', handler);
+      }
       await client.sendMessage(m.chat, { react: { text: '✅', key: m.key } }).catch(() => {});
     } catch (error) {
       console.error('[YouTube Search/Download]', error);
