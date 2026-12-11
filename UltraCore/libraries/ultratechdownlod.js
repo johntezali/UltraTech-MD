@@ -1,5 +1,5 @@
 import { spawn } from 'node:child_process';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import ffmpegInstaller from '@ffmpeg-installer/ffmpeg';
@@ -95,8 +95,8 @@ async function inspectVideoResolution(buffer) {
         resolve(output);
       });
     });
-    const videoLine = stderr.split(/\\r?\\n/).find(line => /Video:/i.test(line));
-    const dimensions = videoLine?.match(/\\b(\\d{2,5})x(\\d{2,5})\\b/);
+    const videoLine = stderr.split(/\r?\n/).find(line => /Video:/i.test(line));
+    const dimensions = videoLine?.match(/\b(\d{2,5})x(\d{2,5})\b/);
     if (!dimensions) throw new Error('Could not determine the downloaded video resolution.');
     const width = Number(dimensions[1]);
     const height = Number(dimensions[2]);
