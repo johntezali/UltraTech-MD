@@ -5,7 +5,7 @@ import { getCommandCategories, formatCommandList, formatMenuHeader, formatMenuFo
 export default {
   name: 'devmenu',
   aliases: [],
-  description: 'Displays only the Dev menu',
+  description: 'Displays the Developer menu',
   run: async (context) => {
     const { client, m, pict } = context;
         await client.sendMessage(m.chat, { react: { text: '⌛', key: m.reactKey } });
@@ -27,7 +27,7 @@ export default {
         .join('');
     };
 
-    let menuText = await formatMenuHeader('DEV MENU', effectivePrefix);
+    let menuText = await formatMenuHeader('DEVELOPER MENU', effectivePrefix);
 
     const { categories } = await getCommandCategories();
     const commandFiles = categories.find(category => category.key === 'Developer')?.commands || [];
