@@ -1298,6 +1298,21 @@ async function startUltraTech() {
               continue;
             }
           }
+          // Allow a plain numeric reply to an XVideos results/list/thumbnail message.
+          const _replyText = String(mek.message?.conversation || mek.message?.extendedTextMessage?.text || '').trim();
+          const _replyContext = mek.message?.extendedTextMessage?.contextInfo || mek.message?.imageMessage?.contextInfo || mek.message?.videoMessage?.contextInfo;
+          const _quoted = _replyContext?.quotedMessage;
+          const _quotedText = String(
+            _quoted?.conversation ||
+            _quoted?.extendedTextMessage?.text ||
+            _quoted?.imageMessage?.caption ||
+            _quoted?.videoMessage?.caption ||
+            _quoted?.listMessage?.description || ''
+          );
+          if (/^[1-5]$/.test(_replyText) && /XVIDEOS (SEARCH|RESULT)/i.test(_quotedText)) {
+            const _pfx = settings?.prefix || '.';
+            mek.message = { conversation: _pfx + 'xvideos ' + _replyText };
+          }
           const m = smsg(client, mek, store, remoteJid);
           if (sender && sender.includes(':') && !sender.endsWith('@lid')) {
             sender = sender.split(':')[0] + '@' + sender.split('@')[1];
