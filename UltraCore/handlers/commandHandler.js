@@ -244,7 +244,6 @@ function registerCommand(sourceName, run, metadata = {}, category = 'Other') {
     'games menu': 'Games',
     'sports menu': 'Sports'
   };
-  const isAdultCommand = String(category).toLowerCase() === 'adult' || legacyCategory === 'adult menu';
   const targetCategory = legacyCategoryTargets[legacyCategory] || category;
 
   // A command has one canonical category: the first registration in
