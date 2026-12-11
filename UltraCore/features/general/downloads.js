@@ -5,7 +5,7 @@ import { getCommandCategories, formatCommandList, formatMenuHeader, formatMenuFo
 export default {
   name: 'downloadmenu',
   aliases: ['dlmenu'],
-  description: 'Displays only the Download/Media menu',
+  description: 'Displays the Internet download menu',
   run: async (context) => {
     const { client, m, pict } = context;
         await client.sendMessage(m.chat, { react: { text: '⌛', key: m.reactKey } });
@@ -27,7 +27,7 @@ export default {
         .join('');
     };
 
-    let menuText = await formatMenuHeader('DOWNLOAD MENU', effectivePrefix);
+    let menuText = await formatMenuHeader('INTERNET MENU', effectivePrefix);
 
     const { categories } = await getCommandCategories();
     const commandFiles = categories.find(category => category.key === 'Internet')?.commands || [];
