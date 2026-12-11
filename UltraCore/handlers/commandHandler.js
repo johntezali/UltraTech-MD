@@ -250,6 +250,7 @@ function registerCommand(sourceName, run, metadata = {}, category = 'Other') {
   // Keep the first implementation when command files overlap. Category
   // metadata determines its menu placement without creating legacy buckets.
   if (commands[name]) {
+    if (!isAdultCommand && commandCategories.Adult?.includes(name)) return;
     if (isAdultCommand || metadata.__addCategoryOnDuplicate === true) {
       const bucket = commandCategories[targetCategory] || (commandCategories[targetCategory] = []);
       if (!bucket.includes(name)) bucket.push(name);
