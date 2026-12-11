@@ -27,7 +27,7 @@ export default {
         .join('');
     };
 
-    let menuText = await formatMenuHeader('+18 MENU', effectivePrefix);
+    let menuText = await formatMenuHeader('+18', effectivePrefix);
 
     const commandFiles = await getAdultMenuCommands();
     menuText += (await formatCommandList(commandFiles)) + '\n';
