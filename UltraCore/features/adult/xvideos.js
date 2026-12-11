@@ -130,6 +130,25 @@ export default {
       if (!items.length) throw new Error('No safe, usable results were returned for that search.');
 
       pendingSearches.set(key, { items, createdAt: Date.now() });
+
+      // Send one preview image per result. If a thumbnail is unavailable,
+      // keep the numbered text result usable.
+      for (const [index, item] of items.entries()) {
+        if (!item.thumbnailUrl) continue;
+        try {
+          const thumbnail = new URL(item.thumbnailUrl);
+          if (thumbnail.protocol !== 'https:') continue;
+          const caption = '「 XVIDEOS RESULT ' + (index + 1) + ' 」\\n' +
+            item.title + (item.duration ? '\\nDuration: ' + item.duration : '');
+          await client.sendMessage(m.chat, {
+            image: { url: thumbnail.href },
+            caption
+          }, { quoted: m });
+        } catch (thumbnailError) {
+          console.warn('[XVideos Thumbnail]', index + 1, thumbnailError?.message || thumbnailError);
+        }
+      }
+
       await sendInteractive(client, m, formatResults(items, commandPrefix));
       await client.sendMessage(m.chat, { react: { text: '✅', key: m.key } }).catch(() => {});
     } catch (error) {
