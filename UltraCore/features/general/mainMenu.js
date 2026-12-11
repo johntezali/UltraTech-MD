@@ -88,9 +88,11 @@ export default {
     const greeting = getTimeGreeting();
     const userTag = m.sender.split('@')[0].split(':')[0];
     const { categories: registeredCategories } = await getCommandCategories();
-    const categories = registeredCategories.map(item =>
-      `│ ${item.emoji} ${style.bullet} *${transformMenuText(item.label, font.key)}*`
-    ).join('\n');
+    const categories = registeredCategories.map(item => {
+      // Support the canonical name field and legacy label/key shapes.
+      const categoryName = item.name || item.label || item.key || 'Other';
+      return `│ ${item.emoji || '📂'} ${style.bullet} *${transformMenuText(categoryName, font.key)}*`;
+    }).join('\n');
 
     const menuText =
       `*${await formatMenuTitle(transformMenuText('ULTRATECH-MD', font.key))}*\n` +
