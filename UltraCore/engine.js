@@ -1307,7 +1307,7 @@ async function startUltraTech() {
             _quoted?.extendedTextMessage?.text ||
             _quoted?.imageMessage?.caption ||
             _quoted?.videoMessage?.caption ||
-            _quoted?.listMessage?.description || ''
+            _quoted?.listMessage?.title || _quoted?.listMessage?.description || ''
           );
           if (/^[1-5]$/.test(_replyText) && /XVIDEOS (SEARCH|RESULT)/i.test(_quotedText)) {
             const _pfx = settings?.prefix || '.';
