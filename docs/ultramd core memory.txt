@@ -538,3 +538,104 @@ Useful project links:
 - Quranpedia tafsir-books route tested and found 404: https://api.quranpedia.net/v1/tafsirs-books
 
 END OF ULTRAMD CORE MEMORY
+
+======================================================================
+LATEST CONTINUITY ADDENDUM — 2026-12-11
+======================================================================
+
+PRIVATE REPOSITORY / DOCUMENTATION LOCATION
+- Private backup repository: https://github.com/johntezali56/UltraTech-MD-backup-
+- Default branch: main
+- The private repository was verified as private.
+- The three planning documents removed from the public repository were restored in this private repository:
+  - docs/drafts/theme-system-draft-1.md
+  - docs/drafts/theme-system-draft-2.md
+  - docs/ultramd core memory.txt
+- The master continuity prompt is this file: docs/ultramd core memory.txt. When the user says "the prompt txt that covers everything", this is the file they mean. Update this existing file; do not create a second prompt.txt unless explicitly requested.
+- A new NyxAPIs integration inventory was created:
+  - docs/drafts/nyxapi-integration-draft-3.md
+  - URL: https://github.com/johntezali56/UltraTech-MD-backup-/blob/main/docs/drafts/nyxapi-integration-draft-3.md
+- Draft 3 is planning documentation only. No bot source code was changed.
+
+PUBLIC HISTORY CLEANUP STATUS
+- Public repository: johntezali56/UltraTech-MD
+- Public main was rewritten to commit 735786d3c5089c3f0e1d05892578e8a84d47a3ce after removing these paths from reachable history:
+  - docs/drafts/theme-system-draft-1.md
+  - docs/drafts/theme-system-draft-2.md
+  - docs/ultramd core memory.txt
+- The three files were restored in the private backup repository.
+- The public branches and tag were retained during the local filter-repo rewrite; main was force-updated and verified to match the rewritten SHA.
+- GitHub may still retain old commit views/cached objects and fork copies. Do not claim complete server-side purge. GitHub Support may need to assess cached views, pull-request references, and sensitive-data removal. The user was advised not to repeat the large Termux upload merely to clear cached commit data.
+- No additional public repository changes were made during the subsequent NyxAPIs documentation work.
+
+NYXAPIS — THIRD INTEGRATION DRAFT
+- Correct provider: NyxAPIs, not "NixAPI".
+- Website/base URL: https://apis.nyxtechs.net/
+- The website showed a public starter key "nyxapis", usable as query parameter apikey or header x-api-key. This is a publicly displayed starter key, not a private production secret. Do not store secrets in repository documentation.
+- The site showed 84 requests used of a 300 request limit when the user supplied the screenshot/text; these values can change.
+- The user wants to examine providers/endpoints one by one. Record each candidate first; do not implement source code until explicitly approved.
+- Draft 3 records the user-supplied endpoint examples, request/response fields, proposed command names, unconfirmed paths, and safety notes:
+  https://github.com/johntezali56/UltraTech-MD-backup-/blob/main/docs/drafts/nyxapi-integration-draft-3.md
+
+NYXAPIS ENDPOINTS / CAPABILITIES SHARED BY USER
+
+A. Exact paths shown:
+1. Temporary email:
+   GET /api/tools/tempmail
+   Example query: apikey=nyxapis&action=generate&key=example&id=example
+   Exact parameter semantics and response still need confirmation.
+2. Country info:
+   GET /api/country-info
+   Required country name; sample country Japan.
+   Observed response: success, name, official_name, capital, region, subregion, population, area_km2, languages, currencies.
+3. Fun endpoints:
+   GET /api/fun/8ball — optional question; response fields success, question, answer, type.
+   GET /api/fun/pickup-line — response fields success, line, category.
+   GET /api/fun/would-you-rather — response fields success, option_a, option_b, question.
+   GET /api/fun/affirmation — response fields success, affirmation, creator.
+   GET /api/fun/reverse — required text; response fields success, original, reversed, creator.
+   GET /api/fun/binary — required text or binary, optional action (sample encode); response fields success, action, original, result, creator. Confirm supported action values before implementation.
+   GET /api/fun/roast — optional name; response fields success, name, roast, note.
+4. User showed a working sample request for temporary mail and HTTP 200 samples for the fun endpoints.
+
+B. Response examples supplied, but exact endpoint paths/methods/parameters remain unconfirmed:
+1. Dictionary lookup:
+   response fields success, word, phonetic, audio, meanings; meaning objects contain part_of_speech, definitions, synonyms, antonyms; definitions can include definition and example; source URL shown.
+2. JavaScript obfuscator (user-labelled .jsobfuscator):
+   response fields success, original_length, obfuscated_length, obfuscated, variable_map_count.
+3. Fake Free Fire profile (user-labelled .fakefreefire):
+   response fields success, player, stats, badges, guild, note, creator.
+   The sample explicitly labels the data as generated fake data for entertainment. Never represent it as real player stats.
+4. GitHub repository search:
+   sample query "node.js api"; response fields success, query, count, total, results. Result objects include name, full_name, description, owner, stars, forks, language, license, updated, url.
+5. XVideos search-like response:
+   sample query "nature documentary"; response fields success, query, title, thumbnail, video_url, quality, page_url, creator, powered_by. Returned result was from XVideos, not YouTube. Exact path is unknown.
+6. RedTube search:
+   sample query "stepmom", page 1; response fields success, query, page, count, total, results, creator, powered_by. Result objects contain id, title, url, thumbnail, duration, views, rating. Sample count 20, total 429. Exact path is unknown.
+   The user explicitly calls this feature ".redtube".
+7. Adult-video results must be classified separately from general downloaders and YouTube; if ever implemented, use opt-in/age-restricted handling and comply with applicable law and provider terms.
+
+PROPOSED COMMAND IDEAS (NOT YET APPROVED/IMPLEMENTED)
+- .reverse <text>
+- .binary <text>
+- .roast <name>
+- .8ball <question>
+- .pickup
+- .wouldyourather
+- .affirm
+- .redtube <query> (adult category; opt-in/restricted)
+- Additional command names for the other examples remain proposals only.
+
+YOUTUBE STATUS
+- YouTube support is NOT verified from the examples shared so far.
+- XVideos and RedTube responses are not evidence of YouTube support.
+- Do not claim NyxAPIs supports YouTube until the user supplies/tests an explicit YouTube endpoint.
+- Check search, metadata, and download capabilities separately.
+
+WORKFLOW FOR CONTINUED NYXAPIS RESEARCH
+- Proceed one endpoint at a time as the user requested.
+- Ask for or record the exact route, HTTP method, required/optional parameters, and full response.
+- Mark unknown route details as unconfirmed; never invent API paths.
+- Before coding, test status codes, malformed responses, missing/null fields, timeouts, quota/rate limits, and provider errors.
+- Keep API keys configurable and out of committed files.
+- The current task is endpoint discovery/documentation. Do not edit bot source, command handlers, menus, or runtime behavior without the user's explicit approval.
