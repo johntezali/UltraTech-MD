@@ -36,23 +36,18 @@ function safeResults(items) {
 }
 
 function formatResults(items, prefix) {
-  const lines = items.map((item, index) => {
-    const views = item.watchCount ? ' · ' + item.watchCount.toLocaleString('en-US') + ' views' : '';
-    const duration = item.duration ? ' · ' + item.duration : '';
-    return (index + 1) + '. ' + item.title + duration + views;
-  });
-
-  return [
-    '╭─❏ 「 XVIDEOS SEARCH 」',
-    ...lines.map(line => '│ ' + line),
-    '╰───────────────',
-    '',
-    'Select a result:',
-    ...items.map((_, index) => prefix + 'xvideos ' + (index + 1)),
-    '',
-    'Results expire after 10 minutes.',
-    'UltraTech-MD'
-  ].join('\n');
+  const rows = items.map((item, index) => ({
+    title: (index + 1) + '. ' + item.title.slice(0, 60),
+    rowId: prefix + 'xvideos ' + (index + 1),
+    description: [item.duration, item.watchCount ? item.watchCount.toLocaleString('en-US') + ' views' : ''].filter(Boolean).join(' · ').slice(0, 72)
+  }));
+  return {
+    title: 'XVIDEOS SEARCH',
+    text: 'Choose a video by tapping a result below, or reply to this message with its number (1-' + items.length + ').',
+    footer: 'Results expire after 10 minutes · UltraTech-MD',
+    buttonText: 'Select a video',
+    sections: [{ title: 'Search results', rows }]
+  };
 }
 
 export default {
@@ -149,7 +144,7 @@ export default {
         }
       }
 
-      await sendInteractive(client, m, formatResults(items, commandPrefix));
+      await client.sendMessage(m.chat, formatResults(items, commandPrefix), { quoted: m });
       await client.sendMessage(m.chat, { react: { text: '✅', key: m.key } }).catch(() => {});
     } catch (error) {
       console.error('[XVideos Search]', error);
