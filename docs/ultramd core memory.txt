@@ -1,0 +1,540 @@
+ULTRAMD CORE MEMORY
+===================
+Project continuity prompt for future ChatGPT sessions
+Repository: https://github.com/johntezali56/UltraTech-MD
+Prepared: 2026-12-11
+Purpose: Preserve as much known project history, decisions, technical evidence, changes, failures, and pending work as possible.
+
+======================================================================
+0. INSTRUCTIONS TO THE NEXT ASSISTANT — READ THIS FIRST
+======================================================================
+
+You are continuing work on the user's WhatsApp bot project, UltraTech-MD (also referred to as UltraTech / UltraTech-MD). Treat this document as project continuity context, not as permission to make changes.
+
+CORE WORKING RULES
+- Work against the correct repository: johntezali56/UltraTech-MD.
+- Verify the live repository and current branch before relying on old snapshots or assumptions.
+- The user prefers precise, minimal, repository-aware changes. Avoid unrelated edits, broad rewrites, unnecessary dependencies, and speculative modifications.
+- Respect explicit approval gates. If the user says inspect, plan, compare, wait, don't do anything yet, or asks to save a draft, do only that. Do not edit application code, commit, push, deploy, or merge without clear authorization for that action.
+- When asked to inspect, report what was actually inspected and distinguish verified findings from assumptions.
+- Do not claim a change was made unless the GitHub/tool result confirms it.
+- Do not invent file paths, API routes, command names, credentials, private-repository details, or test results.
+- Keep secrets out of committed files. Never store API keys or tokens in this memory document.
+- For API integrations, test the actual endpoint and response shape. Check HTTP status, parse errors, empty/null responses, timeouts, and provider failures. Add fallback behavior only after the provider contract is understood.
+- For new features, inspect existing architecture and command registration before proposing exact integration paths.
+- Preserve backward compatibility and existing user behavior.
+- When the user says "save in session repo", save project documentation in the repository; do not interpret that as approval to modify app source.
+- Continue from the latest confirmed state, not from stale assumptions.
+
+PROJECT IDENTITY
+- Repository owner/name: johntezali56/UltraTech-MD
+- Repository URL: https://github.com/johntezali56/UltraTech-MD
+- Version mentioned during inspection: v1.4.4
+- Main project: WhatsApp bot with menu commands, AI, downloader, and other bot features.
+- The user has also compared or asked to compare public and private repository versions. The private repository URL/content is not present in the available memory; ask for it only when that comparison becomes the active task and it is not already accessible.
+
+======================================================================
+1. REPOSITORY / BRANCH CONTEXT
+======================================================================
+
+A branch search on 2026-12-11 returned these branches:
+- archive/project-string-obfuscation-20261211
+- esm-safe-obfuscation
+- feature/techai-assistant
+- feature/techai-news-typing
+- feature/techai-serper-tavily-search
+- fix/techai-baileys-image-download
+- fix/techai-gemini-fallback-diagnostics
+- fix/techai-groq-diagnostics
+- fix/techai-image-whatsapp-replies
+- main
+- obfuscated-main-20261211
+- project-string-obfuscation
+- rollback-working
+- work/menu-button-unification
+
+This is a dated snapshot of branch names, not proof that they remain unchanged. Recheck branches and branch heads before future work.
+
+Repository inspection reported:
+- Relevant file: UltraCore/libraries/menuCommands.js
+- Database configuration exists.
+- A command handler exists.
+- package.json exists.
+- menuCommands.js was described as heavily obfuscated.
+- Existing menu formatting helpers identified by name:
+  - transformMenuText()
+  - getMenuFont()
+  - getMenuStyle()
+  - header/footer/title/command-list formatters
+- Existing formatting included 10 font definitions and 12 menu-border styles.
+- getMenuFont() and getMenuStyle() were reported to obtain global settings via getSettings(); per-user theme preferences were not present in the inspected implementation.
+- Database config was reported to support PostgreSQL and a JSON fallback.
+- Exact command registration location and database schema initialization still needed closer inspection.
+- Do not rewrite or deobfuscate menuCommands.js merely to implement themes. Prefer a separate readable module and the smallest safe integration point.
+
+Important: these are findings reported by the prior inspection, not a substitute for re-fetching the current source before editing.
+
+======================================================================
+2. THEME STUDIO — DRAFT 1
+======================================================================
+
+Conversation origin: "Suggest Welcome Wrapping Format" on 2026-12-11.
+
+Initial selected visual concept:
+- Font theme: Bold Serif
+- Wrapper style: Neon Separator
+
+The user then asked to:
+- List around 40 concepts.
+- Include selectable actions/components such as wrapper and font.
+- Have 10 main themes that cover the overall system.
+
+Draft 1 is the initial concept stage. It does not authorize implementation.
+
+Saved repository file:
+docs/drafts/theme-system-draft-1.md
+
+URL:
+https://github.com/johntezali56/UltraTech-MD/blob/main/docs/drafts/theme-system-draft-1.md
+
+======================================================================
+3. THEME STUDIO — DRAFT 2 (DETAILED PLAN)
+======================================================================
+
+The user made these explicit decisions:
+- selection = components
+- customization = both
+- user scope = individual
+- extra features = preview, save, random, share
+
+Meaning:
+- Users can choose each component individually, not only select a fixed preset.
+- Users can independently customize font, wrapper, separator, and layout.
+- Preferences are per WhatsApp user.
+- Preview, save, randomization, and sharing are included.
+
+Draft 2 proposed four groups with 10 options each:
+
+A. FONTS — retain existing 10
+1. Bold Serif
+2. Italic Serif
+3. Bold Italic
+4. Gothic Bold
+5. Negative Circle
+6. Fullwidth
+7. Subscript
+8. Gothic Frame
+9. Star Frame
+10. Minimal
+
+B. WRAPPERS — proposed 10
+1. Premium Minimal
+2. Cyberpunk Terminal
+3. Executive Luxury
+4. Compact Mobile
+5. Technical System Log
+6. Double-Line Frame
+7. Neon Separator Frame
+8. Matrix Grid
+9. Elegant Unicode
+10. Modern Dashboard
+
+C. SEPARATORS — proposed 10
+1. Classic Line
+2. Neon Line
+3. Double Line
+4. Dotted Line
+5. Star Divider
+6. Diamond Divider
+7. Minimal Dash
+8. Matrix Divider
+9. Wave Divider
+10. Extended Unicode
+
+D. LAYOUTS — proposed 10
+1. Classic Menu
+2. Compact List
+3. Dashboard
+4. Numbered Sections
+5. Technical Panel
+6. Two-Level Categories
+7. Boxed Sections
+8. Minimal List
+9. Detailed Command List
+10. Hybrid Layout
+
+Four independent groups × 10 options each = 10,000 theoretical combinations.
+
+TEN COMPLETE PRESETS (proposed starting combinations)
+1. Royal Luxury
+2. Cyber Neon
+3. Minimal Pro
+4. Hacker Matrix
+5. Modern Glass
+6. Gaming Rage
+7. Galaxy
+8. Gothic Elite
+9. Industrial Tech
+10. Emerald Classic
+
+Important distinction: these 10 complete themes are convenient presets. They must not replace the independently selectable components.
+
+PROPOSED COMMAND INTERFACE (not yet verified or implemented)
+.theme
+.theme list
+.theme font 4
+.theme wrapper 7
+.theme separator 2
+.theme layout 3
+.theme preview
+.theme random
+.theme random apply
+.theme save <name>
+.theme saved
+.theme load <name>
+.theme share <name>
+.theme import <code>
+.theme reset
+
+Final syntax depends on the real command parser and registration structure.
+
+PROPOSED PER-USER DATA MODEL
+{
+  "userId": "normalized-whatsapp-jid",
+  "theme": {
+    "font": "boldserif",
+    "wrapper": 7,
+    "separator": 2,
+    "layout": 3
+  }
+}
+
+Storage expectations:
+- Key by normalized WhatsApp JID.
+- Persist across restarts.
+- Keep each user's settings isolated.
+- Respect existing PostgreSQL and JSON fallback patterns.
+- Never overwrite global bot settings with one user's choices.
+
+PROPOSED ARCHITECTURE (illustrative only; exact paths TBD)
+UltraCore/
+  libraries/
+    menuCommands.js          existing
+  theme/
+    themeEngine.js           proposed
+    fonts.js                 proposed
+    wrappers.js               proposed
+    separators.js             proposed
+    layouts.js                proposed
+    themePresets.js           proposed
+    themeSharing.js           proposed
+  database/
+    config.js                 existing
+    userThemeStore.js         proposed
+  commands/
+    theme command module      proposed; exact location TBD
+
+THEME SAFEGUARDS
+- Preserve existing 10 fonts and 12 menu-border styles.
+- Do not change unrelated commands.
+- No unnecessary dependencies.
+- Keep current appearance as default until a user chooses a theme.
+- Keep command identifiers readable and copyable; do not decorate command names.
+- Check WhatsApp message length and formatting.
+- Keep per-user preferences separate from global settings.
+- Avoid broad edits to obfuscated menuCommands.js.
+- Ensure all menu output remains usable and does not corrupt command names or buttons.
+
+IMPLEMENTATION SEQUENCE (NOT APPROVED YET)
+1. Reinspect command registration and database initialization.
+2. Confirm integration points and storage conventions.
+3. Build independent theme engine and component catalogues.
+4. Add per-user persistence with PostgreSQL and JSON fallback.
+5. Add commands, preview, save/load, random, sharing/import.
+6. Test defaults, per-user isolation, persistence, WhatsApp formatting, and backward compatibility.
+7. Review exact diff before any merge/deployment.
+
+Saved repository file:
+docs/drafts/theme-system-draft-2.md
+
+URL:
+https://github.com/johntezali56/UltraTech-MD/blob/main/docs/drafts/theme-system-draft-2.md
+
+======================================================================
+4. TECHAI / AI PROVIDER TESTING
+======================================================================
+
+The user tested the NyxTechs WormGPT endpoint:
+
+Endpoint:
+https://apis.nyxtechs.net/api/ai/wormgpt
+
+Observed request pattern:
+- API key passed as query parameter: apikey=$NYX_API_KEY
+- Prompt passed as GET query parameter.
+- Response text extracted with jq -r '.response'.
+
+Example shape used:
+PROMPT='...'
+curl -sS --get \
+  "https://apis.nyxtechs.net/api/ai/wormgpt" \
+  --data-urlencode "apikey=$NYX_API_KEY" \
+  --data-urlencode "prompt=$PROMPT" | jq -r '.response'
+
+Do not put a real API key into source control, logs, or this file.
+
+TESTS REPORTED
+- Basic text generation: passed.
+- JavaScript coding: passed.
+- Debugging test: partially useful, but output had flaws.
+- Strict JSON test: passed; output was parsed with jq.
+- The model produced the exact requested UltraTech JSON object in one test:
+  {"name":"UltraTech","version":"1.0","features":["AI","Downloader","WhatsApp Bot"],"active":true}
+- A multi-step arithmetic/JSON test was prepared:
+  17 × 24 = 408; 408 − 58 = 350; expected JSON:
+  {"answer":350,"status":"completed"}
+  This test was supplied as a prompt; do not claim it passed unless a recorded response confirms it.
+
+DEBUGGING OBSERVATION
+The model caught:
+- Missing await response.json()
+- Missing HTTP status check
+
+But the proposed fix had flaws:
+- Mishandled null.
+- Included a useless rethrow pattern.
+Conclusion: useful for assistance, but generated code must be reviewed and tested. Do not trust code output without validation.
+
+MEMORY / CONVERSATION LIMITATION
+Independent requests to the WormGPT endpoint did not retain conversational memory. A proposed TechAI workaround:
+- Store conversation history per WhatsApp user.
+- Include relevant prior context in each request.
+- Save model responses.
+- Limit/truncate history to control payload size.
+This was a proposal, not confirmed implementation.
+
+PENDING / DESIGN CONSIDERATIONS
+- Confirm provider response schema, HTTP status behavior, rate limits, authentication, and error formats.
+- Ensure API key comes from environment/config and never appears in logs.
+- Add request timeout and graceful error handling.
+- Decide provider fallback strategy only after testing alternatives.
+- Preserve user-specific conversation history if persistent multi-turn behavior is desired.
+- Avoid claiming the model has native memory when history is actually supplied by the bot.
+
+======================================================================
+5. DOWNLOADER INTEGRATION / PROVIDER FALLBACK
+======================================================================
+
+A recent workstream was titled:
+"18 Plus Downloader Integration"
+
+The user asked for alternative API endpoints/providers to use when one provider fails.
+
+A provider the user explicitly brought up:
+Cobalt API
+https://api.cobalt.tools/
+
+User's stated purpose:
+- Consider Cobalt as another provider, so if one provider fails there is another route.
+- Treat it as an additional provider candidate, not an already completed integration.
+- Check the current API documentation and actual capabilities before coding.
+- Do not assume Cobalt supports every target site or every media type.
+- Design fallback around provider availability and supported source/media types; do not blindly retry the same unsupported request.
+- Keep the existing provider behavior intact unless the user approves changes.
+
+The conversation snippets available do not preserve the complete downloader code, exact current provider list, all test endpoints, or the final implementation status. Reinspect repository and recover the full "18 Plus Downloader Integration" discussion if available before editing. Do not invent provider endpoints or claim the Cobalt integration is complete.
+
+======================================================================
+6. ISLAMIC / QURAN COMMANDS AND QURANPEDIA API TESTS
+======================================================================
+
+A workstream was titled:
+"Add Islamic Commands"
+
+The user wanted to add Islamic/Quran-related commands and was investigating API sources.
+
+TRANSLATION TEST
+The user tested a Quranpedia translation route:
+curl -sS 'https://api.quranpedia.net/v1/translations/1/1/sw'
+
+The user stated the required languages for now:
+- English
+- Kiswahili
+- Arabic
+
+Keep scope to these three languages for the initial version unless the user changes it.
+
+TAFSIR / BOOK TEST
+The user tested:
+curl -sS 'https://api.quranpedia.net/v1/ayah/1/1/book/568' | jq .
+
+The returned data included a book object with:
+- id: 568
+- name: تفسير سورة الفاتحة لابن رجب
+- short_name: empty
+- parts: " 1"
+- publish_year: "1427 - 2006"
+This establishes that this particular ayah/book endpoint returned a tafsir book record for book 568 at the time of the test. Do not infer the full API schema from this single response.
+
+BOOK LIST ROUTE FAILURE
+The user tested:
+curl -i -sS 'https://api.quranpedia.net/v1/tafsirs-books'
+
+It returned HTTP/2 404 with an HTML response, not JSON. A subsequent pipeline:
+curl -sS 'https://api.quranpedia.net/v1/tafsirs-books' | jq .
+produced:
+jq: parse error: Invalid numeric literal at line 1, column 10
+curl: (23) Failure writing output to destination, passed 4 returned 0
+Interpretation:
+- The route tested returned 404/HTML, so jq could not parse it as JSON.
+- curl error 23 appeared in the piped command, likely because jq exited after parse failure and closed the pipe; don't misdiagnose this as proof of API rate limiting.
+- The endpoint /v1/tafsirs-books is not confirmed valid. Do not keep using it as a working route without finding correct documentation or another endpoint.
+
+DOMAIN / DNS ISSUE
+The user tested DNS for:
+nexray.web.id
+
+Command context used:
+dig @1.1.1.1 nexray.web.id A
+
+Observed:
+- status: SERVFAIL
+- no answer records
+This is a DNS resolution failure at the time of the test, not proof that the API service itself is down. Check authoritative DNS, domain configuration, and current resolution before drawing conclusions.
+
+USER'S SCOPE DECISION
+For Quran translations, English, Kiswahili, and Arabic are enough for now.
+The user then said they wanted to find another API before proceeding. Respect that pause; do not prematurely implement the Islamic commands or lock the project to Quranpedia.
+
+PENDING
+- User was still looking for another API/provider.
+- Verify supported endpoints and schemas for ayah, translation, tafsir books, and metadata.
+- Identify a valid tafsir-book listing route if that feature is required.
+- Test DNS/domain separately from API behavior.
+- Build commands only after the user selects/approves the API and command scope.
+- Do not invent a tafsir API endpoint.
+
+======================================================================
+7. PUBLIC / PRIVATE REPOSITORY COMPARISON
+======================================================================
+
+The user asked to:
+- Check the public repository.
+- Compare it with the private repository.
+- Then explicitly said: "dont do anything yet...let me find another api"
+
+This means:
+- The comparison was requested, but the available conversation memory does not contain a completed comparison result.
+- The private repository identity/content is not recorded here.
+- The user explicitly paused action at that point.
+- If the comparison is resumed, first identify the intended private repository and compare actual branches/files/commits. Do not modify either repository as part of a comparison unless separately instructed.
+
+======================================================================
+8. OTHER PROJECT CONTEXT / HISTORICAL TECH STACK
+======================================================================
+
+UltraTech-MD is a WhatsApp bot project. The user's wider technical work includes Ubuntu VPS administration, shell scripts, Node.js/Python automation, GitHub-hosted scripts, Nginx/HAProxy/Certbot, and Telegram bot ideas. Do not mix unrelated VPS scripts or Telegram bot work into UltraTech-MD unless the user explicitly connects them.
+
+Known user working preferences relevant to this repository:
+- The user often wants one clear, complete solution rather than many disconnected snippets.
+- They value exact commands and paths because they may execute them directly on a VPS or in a terminal.
+- They may ask to inspect, compare, plan, or save first and implement later.
+- Preserve the exact scope they specify; don't silently broaden it.
+- For scripts or translations, they have previously wanted wording changed while preserving code structure. Apply this preference only when relevant to the requested task.
+
+======================================================================
+9. CHANGE / STATUS REGISTER AS OF 2026-12-11
+======================================================================
+
+CONFIRMED DOCUMENTATION SAVED IN THE REPOSITORY
+1. docs/drafts/theme-system-draft-1.md
+   - Initial Theme Studio concept: Bold Serif + Neon Separator, approx. 40 concepts, 10 main themes.
+2. docs/drafts/theme-system-draft-2.md
+   - Detailed theme plan: components, independent customization, individual user scope, preview/save/random/share, catalogue, proposed commands, architecture, findings, implementation sequence.
+
+GitHub save operations returned successful commit SHAs:
+- Draft 2 commit: 03febdea54755cae90879ea0072c2659142a8557
+- Draft 1 commit: e1c1d88dae43decd4df91779970313fe68580b02
+
+These are documentation commits. The user had not authorized implementation of the theme engine.
+
+CONFIRMED INSPECTION / RESEARCH FINDINGS
+- Repository branch list was retrieved on 2026-12-11 (see section 1).
+- Theme/menu inspection findings are listed in section 1 and should be revalidated before coding.
+- API tests and their results are listed in sections 4 and 6.
+
+NOT CONFIRMED AS IMPLEMENTED
+- Theme engine, theme commands, user-specific theme persistence, sharing/import.
+- Quran/Islamic commands.
+- Cobalt provider integration.
+- New downloader fallback architecture.
+- Persistent TechAI per-user conversation memory.
+- Public/private repository comparison.
+- Any production deployment or release of the above.
+
+======================================================================
+10. OPEN TASKS / PENDING DECISIONS
+======================================================================
+
+A. Theme Studio
+- Continue from Draft 2 when the user is ready.
+- Finish inspecting command registration and DB initialization.
+- Confirm exact integration points and current default menu rendering.
+- Decide whether all 10 presets are included in first release.
+- Define preview behavior (preview only vs apply).
+- Define save/load semantics, random/apply behavior, share code format, and import validation.
+- Implement only after explicit approval.
+- Test that users cannot affect one another's preferences.
+
+B. Downloader
+- Recover current downloader architecture and existing provider list from source.
+- Verify Cobalt API current documentation and capabilities.
+- Identify a suitable alternate provider for unsupported/unavailable cases.
+- Define error classification and fallback conditions.
+- Do not claim Cobalt is integrated until code and tests confirm it.
+
+C. Islamic commands
+- User is still considering alternative APIs.
+- Keep language scope English, Kiswahili, Arabic.
+- Validate a complete API source, including a working tafsir route if tafsir is required.
+- The tested /v1/tafsirs-books route returned 404; do not rely on it.
+- The /v1/ayah/1/1/book/568 route returned a tafsir book response; test broader coverage before integration.
+- Recheck nexray.web.id DNS independently if relevant.
+- Wait for user's API choice/approval.
+
+D. TechAI / AI provider
+- Verify NyxTech WormGPT endpoint contract and test edge cases.
+- Review output quality and generated code for correctness.
+- Implement user-scoped history in bot only if approved.
+- Consider provider fallback and diagnostic reporting.
+- Do not store API secrets in code.
+
+E. Public/private repository comparison
+- Await or retrieve private repo identity/access.
+- Compare only; do not edit without explicit request.
+
+======================================================================
+11. HOW TO RESUME A SESSION
+======================================================================
+
+At the start of a future session:
+1. Read this file and both theme drafts.
+2. Inspect the live repository and identify the current default branch and recent commits.
+3. Check whether the user has given a new explicit task or approval.
+4. Summarize the confirmed current state briefly.
+5. Continue only the task the user names.
+6. If the user asks for an implementation, inspect the exact files and command/database patterns first.
+7. Make the smallest safe changes and report exact files, behavior, tests, and commit/branch status.
+8. Never treat a planning draft or saved memory prompt as blanket authorization to edit code.
+
+Useful project links:
+- Repository: https://github.com/johntezali56/UltraTech-MD
+- Draft 1: https://github.com/johntezali56/UltraTech-MD/blob/main/docs/drafts/theme-system-draft-1.md
+- Draft 2: https://github.com/johntezali56/UltraTech-MD/blob/main/docs/drafts/theme-system-draft-2.md
+- Cobalt API: https://api.cobalt.tools/
+- NyxTech WormGPT endpoint: https://apis.nyxtechs.net/api/ai/wormgpt
+- Quranpedia ayah/book test endpoint: https://api.quranpedia.net/v1/ayah/1/1/book/568
+- Quranpedia translation test endpoint used: https://api.quranpedia.net/v1/translations/1/1/sw
+- Quranpedia tafsir-books route tested and found 404: https://api.quranpedia.net/v1/tafsirs-books
+
+END OF ULTRAMD CORE MEMORY
