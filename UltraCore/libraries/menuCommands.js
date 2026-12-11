@@ -68,44 +68,17 @@ export async function getMenuTheme() { const font = await getMenuFont(); return 
 export async function getCommandCategories() {
   await commandsReady;
 
-  // Legacy plugin wrappers retain their original menu category names.
-  // Merge those buckets into the modern category so commands are counted once
-  // and category menus never silently omit newly added plugins.
-  const legacyCategoryAliases = {
-    'Games Menu': 'Games',
-    'Sports Menu': 'Sports',
-    'Adult Menu': 'Adult'
-  };
-  const merged = Object.fromEntries(MENU_CATEGORY_ORDER.map(key => [key, [...(commandCategories[key] || [])]]));
-  for (const [legacyKey, targetKey] of Object.entries(legacyCategoryAliases)) {
-    if (!merged[targetKey]) continue;
-    merged[targetKey].push(...(commandCategories[legacyKey] || []));
-  }
-
+  // Only canonical directory categories are shown. Legacy wrapper labels are
+  // normalized by commandHandler during registration and never become menus.
   const categories = MENU_CATEGORY_ORDER
     .map(key => ({
       key,
       name: MENU_CATEGORY_DETAILS[key].label,
       emoji: MENU_CATEGORY_DETAILS[key].emoji,
       menuCommand: MENU_CATEGORY_DETAILS[key].command,
-      commands: [...new Set(merged[key] || [])].sort((a, b) => a.localeCompare(b))
+      commands: [...new Set(commandCategories[key] || [])].sort((a, b) => a.localeCompare(b))
     }))
     .filter(category => category.commands.length);
-
-  // Preserve unrelated legacy categories for older plugins.
-  const consumedLegacyKeys = new Set(Object.keys(legacyCategoryAliases));
-  const legacyKeys = Object.keys(commandCategories).filter(key =>
-    !MENU_CATEGORY_ORDER.includes(key) && !consumedLegacyKeys.has(key)
-  );
-  for (const key of legacyKeys) {
-    categories.push({
-      key,
-      name: key.replace(/\s+Menu$/i, '').toUpperCase(),
-      emoji: '•',
-      menuCommand: '',
-      commands: [...new Set(commandCategories[key] || [])].sort((a, b) => a.localeCompare(b))
-    });
-  }
 
   return { categories, total: Object.keys(commands).length };
 }
