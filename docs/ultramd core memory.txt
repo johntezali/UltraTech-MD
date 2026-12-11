@@ -685,3 +685,16 @@ Exact endpoint paths recorded:
 NyxAPIs endpoint paths for dictionary, JavaScript obfuscator, fake Free Fire, GitHub search, XVideos, and RedTube were not present in the retained exact message record. Do not invent them or expand them into full URLs. The detailed Draft 3 record contains the available response schemas and uncertainty notes.
 
 No application source code was modified as part of this documentation update.
+
+
+======================================================================
+LATEST ADDENDUM — RECOVERED NYXAPIS CONVERSATION TRANSCRIPT
+======================================================================
+
+A separate recovered transcript/evidence log was created in the private backup repository:
+- docs/drafts/nyxapi-conversation-transcript.txt
+- https://github.com/johntezali56/UltraTech-MD-backup-/blob/main/docs/drafts/nyxapi-conversation-transcript.txt
+
+This file contains exact user wording still visible in the retained chat context, recovered endpoint details and links, and explicit labels where information comes from retained summaries rather than verbatim messages. It is NOT a complete raw export of the original back-and-forth. Do not describe it as complete or word-for-word. Missing assistant messages, user messages, full JSON bodies, and endpoint URLs were not invented.
+
+Keep the detailed API inventory in docs/drafts/nyxapi-integration-draft-3.txt. If the original conversation export is later supplied, use it to replace reconstructed sections with exact chronological user/assistant messages and preserve all original links and code blocks.
