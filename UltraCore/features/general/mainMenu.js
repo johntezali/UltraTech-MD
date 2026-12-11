@@ -87,10 +87,10 @@ export default {
 
     const greeting = getTimeGreeting();
     const userTag = m.sender.split('@')[0].split(':')[0];
-    const categories = MENU_CATEGORY_ORDER.map(key => {
-      const item = MENU_CATEGORY_DETAILS[key];
-      return `│ ${item.emoji} ${style.bullet} *${transformMenuText(item.label, font.key)}*`;
-    }).join('\n');
+    const { categories: registeredCategories } = await getCommandCategories();
+    const categories = registeredCategories.map(item =>
+      `│ ${item.emoji} ${style.bullet} *${transformMenuText(item.label, font.key)}*`
+    ).join('\n');
 
     const menuText =
       `*${await formatMenuTitle(transformMenuText('ULTRATECH-MD', font.key))}*\n` +
