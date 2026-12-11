@@ -236,21 +236,27 @@ export let totalCommands = 0;
 function registerCommand(sourceName, run, metadata = {}, category = 'Other') {
   if (!sourceName || typeof run !== 'function') return;
   const name = COMMAND_RENAMES[sourceName] || sourceName;
-  const isAdultCommand = String(category).toLowerCase() === 'adult' ||
-    String(metadata.__legacyCategory || '').trim().toLowerCase() === 'adult menu';
-  // Keep the first implementation if two plugin files export the same command,
-  // but still expose it in the Adult category when an adult plugin declares it.
+  const legacyCategory = String(metadata.__legacyCategory || '').trim().toLowerCase();
+  const legacyCategoryTargets = {
+    'download menu': 'Internet',
+    'developer menu': 'Developer',
+    'adult menu': 'Adult',
+    'games menu': 'Games',
+    'sports menu': 'Sports'
+  };
+  const isAdultCommand = String(category).toLowerCase() === 'adult' || legacyCategory === 'adult menu';
+  const targetCategory = legacyCategoryTargets[legacyCategory] || category;
+
+  // Keep the first implementation when command files overlap. Category
+  // metadata determines its menu placement without creating legacy buckets.
   if (commands[name]) {
-    // Fallback feature modules may provide a newer category wrapper for an
-    // already-registered command. Keep the original handler/count, but include
-    // the command in that category's menu as well.
     if (isAdultCommand || metadata.__addCategoryOnDuplicate === true) {
-      const targetCategory = isAdultCommand ? 'Adult' : category;
       const bucket = commandCategories[targetCategory] || (commandCategories[targetCategory] = []);
       if (!bucket.includes(name)) bucket.push(name);
       if (isAdultCommand) {
-        const legacyBucket = commandCategories['Adult Menu'] || (commandCategories['Adult Menu'] = []);
-        if (!legacyBucket.includes(name)) legacyBucket.push(name);
+        for (const [key, entries] of Object.entries(commandCategories)) {
+          if (key !== 'Adult') commandCategories[key] = entries.filter(entry => entry !== name);
+        }
       }
     }
     return;
@@ -274,13 +280,8 @@ function registerCommand(sourceName, run, metadata = {}, category = 'Other') {
   commands[name] = protectedRun;
   totalCommands++;
 
-  const bucket = commandCategories[category] || (commandCategories[category] = []);
-  bucket.push(name);
-  const legacyCategory = String(metadata.__legacyCategory || '').trim();
-  if (legacyCategory && legacyCategory !== category) {
-    const legacyBucket = commandCategories[legacyCategory] || (commandCategories[legacyCategory] = []);
-    legacyBucket.push(name);
-  }
+  const bucket = commandCategories[targetCategory] || (commandCategories[targetCategory] = []);
+  if (!bucket.includes(name)) bucket.push(name);
   commandDescriptions[name] = String(metadata.description || '').trim();
 
   const candidates = [
