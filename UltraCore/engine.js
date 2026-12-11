@@ -1313,6 +1313,12 @@ async function startUltraTech() {
             const _pfx = settings?.prefix || '.';
             mek.message = { conversation: _pfx + 'xvideos ' + _replyText };
           }
+          // Route taps on ButtonV2 buttons through the same command pipeline as text/list replies.
+          const _buttonReply = mek.message?.buttonsResponseMessage?.selectedButtonId ||
+            mek.message?.templateButtonReplyMessage?.selectedId;
+          if (_buttonReply) {
+            mek.message = { conversation: String(_buttonReply) };
+          }
           const m = smsg(client, mek, store, remoteJid);
           if (sender && sender.includes(':') && !sender.endsWith('@lid')) {
             sender = sender.split(':')[0] + '@' + sender.split('@')[1];
