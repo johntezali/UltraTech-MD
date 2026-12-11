@@ -27,7 +27,7 @@ export default {
         .join('');
     };
 
-    let menuText = await formatMenuHeader('DEVELOPER MENU', effectivePrefix);
+    let menuText = await formatMenuHeader('DEVELOPER', effectivePrefix);
 
     const { categories } = await getCommandCategories();
     const commandFiles = categories.find(category => category.key === 'Developer')?.commands || [];
