@@ -27,7 +27,7 @@ export default {
         .join('');
     };
 
-    let menuText = await formatMenuHeader('INTERNET MENU', effectivePrefix);
+    let menuText = await formatMenuHeader('INTERNET', effectivePrefix);
 
     const { categories } = await getCommandCategories();
     const commandFiles = categories.find(category => category.key === 'Internet')?.commands || [];
