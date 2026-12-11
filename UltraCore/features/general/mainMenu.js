@@ -6,7 +6,7 @@ import { sendInteractive } from '../../libraries/sendInteractive.js';
 import { config } from '../../configuration/settings.js';
 import { DateTime } from 'luxon';
 import { fileURLToPath } from 'url';
-import { getMenuFont, transformMenuText, getMenuStyle, formatMenuTitle, MENU_CATEGORY_ORDER, MENU_CATEGORY_DETAILS } from '../../libraries/menuCommands.js';
+import { getMenuFont, transformMenuText, getMenuStyle, formatMenuTitle, getCommandCategories } from '../../libraries/menuCommands.js';
 
 const getBotVersion = () => {
   const moduleDir = path.dirname(fileURLToPath(import.meta.url));
