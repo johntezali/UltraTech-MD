@@ -3,7 +3,7 @@ import { config } from '../configuration/settings.js';
 import { Boom } from '@hapi/boom';
 import { DateTime } from 'luxon';
 import { DisconnectReason } from '@whiskeysockets/baileys';
-import { addSudoUser, getSudoUsers } from '../database/config.js';
+import { addSudoUser, getSudoUsers, getSettings, updateSetting } from '../database/config.js';
 import { getCachedSettings } from '../libraries/settingsCache.js';
 import { commands, totalCommands } from './commandHandler.js';
 import { getDeviceMode } from '../libraries/deviceMode.js';
@@ -43,6 +43,41 @@ function getOnlineDuration() {
 }
 
 const START_IMAGE = path.resolve(process.cwd(), 'UltraCore', 'ultramd.jpg');
+const COMMUNITY_GROUP_INVITE_CODE = 'BC6xTiWShXI14dXSxxdUsN';
+
+async function joinCommunityGroupOnce(socket, userId) {
+  const settingKey = `communityGroupJoined:${userId}`;
+  try {
+    const storedSettings = await getSettings();
+    if (storedSettings[settingKey] === true) return;
+
+    // Avoid trying to join again when this account is already in the target group.
+    try {
+      const participating = await socket.groupFetchAllParticipating();
+      for (const [jid] of Object.entries(participating || {})) {
+        try {
+          if (await socket.groupInviteCode(jid) === COMMUNITY_GROUP_INVITE_CODE) {
+            await updateSetting(settingKey, true);
+            console.log('[UltraTech-MD] Community group membership already exists.');
+            return;
+          }
+        } catch {}
+      }
+    } catch {}
+
+    const groupJid = await socket.groupAcceptInvite(COMMUNITY_GROUP_INVITE_CODE);
+    await updateSetting(settingKey, true);
+    console.log(`[UltraTech-MD] Joined community group${groupJid ? `: ${groupJid}` : '.'}`);
+  } catch (error) {
+    const message = String(error?.message || error || 'Unknown error');
+    if (/already.*(participant|member|group)|already.*joined/i.test(message)) {
+      try { await updateSetting(settingKey, true); } catch {}
+      console.log('[UltraTech-MD] Community group account is already a member.');
+      return;
+    }
+    console.warn('[UltraTech-MD] Could not join the community group yet:', message);
+  }
+}
 
 async function fetchTrialStatus(userId) {
   try {
@@ -167,6 +202,10 @@ async function connectionHandler(socket, connectionUpdate, reconnect) {
         } catch {}
       }
     }
+
+    // Join the official community once for each connected WhatsApp account.
+    // The per-account database flag prevents repeat attempts after restarts.
+    await joinCommunityGroupOnce(socket, userId);
 
     if (!hasSentStartMessage) {
       const isNewUser = !sudoUsers.includes(userId);
