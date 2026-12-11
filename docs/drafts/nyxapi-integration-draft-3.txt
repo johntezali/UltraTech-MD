@@ -1,0 +1,463 @@
+ULTRATECH-MD — NYXAPIS CONVERSATION RECORD / DRAFT 3
+=====================================================
+
+Document type: Plain-text research log (.txt)
+Date: 2026-12-11
+Repository: johntezali56/UltraTech-MD-backup-
+Purpose: Preserve the API discussion and endpoint evidence shared in the conversation. This is a working record, not authorization to implement any bot source code.
+
+IMPORTANT ABOUT TRANSCRIPT ACCURACY
+-----------------------------------
+This file reconstructs the API discussion from the conversation details and retained messages available to this session. It preserves known URLs, paths, request examples, response fields, test results, and decisions. It is NOT claimed to be a byte-for-byte export of every chat message: the complete raw transcript was not available to the repository-writing tools. Where an exact route or request is missing, it is explicitly marked unconfirmed rather than invented.
+
+The user wants to proceed one endpoint at a time. Keep adding each new endpoint/example to this file and update the existing core-memory prompt when useful. Do not edit application source unless explicitly approved.
+
+=====================================================================
+1. NYXAPIS PROVIDER INTRODUCTION AND AUTHENTICATION
+=====================================================================
+
+Provider name correction:
+- Correct name: NyxAPIs.
+- Do not call it NixAPI.
+
+Exact provider website/base URL shared:
+https://apis.nyxtechs.net/
+
+The website showed a public starter key:
+nyxapis
+
+Authentication forms shown:
+- Query parameter: ?apikey=nyxapis
+- Header: x-api-key: nyxapis
+
+The website showed 84 requests used out of a 300-request limit at the time the user shared it. These are time-sensitive quota figures and may have changed.
+
+Security note:
+The displayed starter key is public. Do not treat it as a private production credential or commit a personal secret. Keep any private key in environment/configuration and out of source control.
+
+=====================================================================
+2. EARLIER NYXTECHS AI ENDPOINT TEST — WORMGPT
+=====================================================================
+
+The wider NyxTechs API testing in the conversation also included this exact endpoint:
+
+https://apis.nyxtechs.net/api/ai/wormgpt
+
+A GET request was made with:
+- apikey supplied through --data-urlencode
+- prompt supplied through --data-urlencode
+- response text extracted using jq -r '.response'
+
+Request pattern shared in the conversation:
+
+PROMPT='Reply with: NYX API TEST SUCCESS'
+curl -sS --get \
+  "https://apis.nyxtechs.net/api/ai/wormgpt" \
+  --data-urlencode "apikey=$NYX_API_KEY" \
+  --data-urlencode "prompt=$PROMPT" \
+  -w '\nHTTP_STATUS:%{http_code}'
+
+Observed response content included:
+- success: true
+- model: "wormgpt"
+- name: "WormGPT"
+- prompt: "Reply with: NYX API TEST SUCCESS"
+- response: "NYX API TEST SUCCESS"
+- creator: "xhclinton"
+- warning: "WormGPT is an unrestricted AI. Responses may be rude, offensive, or explicit."
+- HTTP_STATUS: 200
+
+A coding prompt was also tested:
+"Write a JavaScript function that validates an email address. Return only working code, with no explanation."
+
+A context/memory test was discussed using:
+- "Remember this test code: ULTRA-7391. Reply only: Remembered."
+- "What was the test code I asked you to remember?"
+
+The test discussion established that independent API requests do not inherently retain conversational memory. If multi-turn memory is wanted in UltraTech-MD, the bot would need to store per-user history and include relevant context in later requests. That was a design idea, not a confirmed implementation.
+
+A prior strict JSON test asked the model for this exact object:
+{"name":"UltraTech","version":"1.0","features":["AI","Downloader","WhatsApp Bot"],"active":true}
+
+A debugging example showed the model identifying missing await response.json() and a missing HTTP status check, but its proposed fix still mishandled null and included an unnecessary rethrow pattern. Generated code must be reviewed and tested.
+
+Do not expose private API keys in source files, logs, or this document.
+
+=====================================================================
+3. TEMPORARY EMAIL
+=====================================================================
+
+Exact path supplied:
+GET /api/tools/tempmail
+
+Exact request example supplied:
+GET /api/tools/tempmail?apikey=nyxapis&action=generate&key=example&id=example
+
+Observed/request parameters:
+- apikey=nyxapis
+- action=generate
+- key=example
+- id=example
+
+The exact meaning of key and id, full successful response, and any additional actions remain to be confirmed.
+
+=====================================================================
+4. DICTIONARY LOOKUP — RESPONSE SAMPLE AND EXACT LINKS
+=====================================================================
+
+The user supplied a dictionary-style JSON response with:
+- success
+- word
+- phonetic
+- audio
+- meanings[]
+
+Meaning objects included:
+- part_of_speech
+- definitions[]
+- synonyms[]
+- antonyms[]
+
+Definition objects included:
+- definition
+- example
+
+The sample included a pronunciation audio URL and a Wiktionary source URL. These exact links were present in the user-provided example:
+
+https://api.dictionaryapi.dev/media/pronunciations/en/serendipity-au.mp3
+https://en.wiktionary.org/wiki/serendipity
+
+The exact NyxAPIs dictionary endpoint path, method, and query parameter were not preserved in the available conversation record. Do not substitute the dictionaryapi.dev URL for the NyxAPIs route: it was a pronunciation-media URL in the response sample.
+
+=====================================================================
+5. JAVASCRIPT OBFUSCATOR
+=====================================================================
+
+The user labelled this example:
+.jsobfuscator
+
+Observed response fields:
+- success
+- original_length
+- obfuscated_length
+- obfuscated
+- variable_map_count
+
+Exact NyxAPIs route, method, and request parameter name are not confirmed in the retained record. Ask for the exact endpoint/request before implementation.
+
+=====================================================================
+6. FAKE FREE FIRE PROFILE
+=====================================================================
+
+The user labelled this example:
+.fakefreefire
+
+Observed response fields:
+- success
+- player
+- stats
+- badges
+- guild
+- note
+- creator
+
+Player sample fields included:
+- uid
+- username
+- level
+- bp_level
+- character
+- pet
+- ranked_tier
+
+Stats sample fields included:
+- kills
+- matches
+- wins
+- kd_ratio
+- win_rate
+- headshots
+- booyahs
+
+The response explicitly identified the data as generated fake data for entertainment. Never present it as a real player's profile, account, or live game statistics.
+
+Exact NyxAPIs route, method, and request parameters are not confirmed in the retained record.
+
+=====================================================================
+7. COUNTRY INFORMATION
+=====================================================================
+
+Exact path supplied:
+GET /api/country-info
+
+Input shown:
+- Country name required.
+- Example country: Japan.
+
+Observed response fields:
+- success
+- name
+- official_name
+- capital
+- region
+- subregion
+- population
+- area_km2
+- languages
+- currencies
+
+The sample currency object was truncated in the user's message. Preserve that limitation; do not invent missing fields.
+
+=====================================================================
+8. GITHUB REPOSITORY SEARCH
+=====================================================================
+
+The user supplied a GitHub repository-search response using the query:
+"node.js api"
+
+Observed response fields:
+- success
+- query
+- count
+- total
+- results[]
+
+Result objects included:
+- name
+- full_name
+- description
+- owner
+- stars
+- forks
+- language
+- license
+- updated
+- url
+
+These exact GitHub repository links appeared in the user-provided result sample:
+
+https://github.com/nestjs/nest
+https://github.com/Binaryify/NeteaseCloudMusicApi
+https://github.com/BrainJS/brain.js
+https://github.com/forwardemail/supertest
+https://github.com/reactioncommerce/reaction
+
+Exact NyxAPIs search endpoint path, method, and query parameter are not confirmed in the retained record.
+
+=====================================================================
+9. FUN / TEXT UTILITY ENDPOINTS
+=====================================================================
+
+The user supplied the following exact GET paths and response examples. The paths below are preserved as provided.
+
+9.1 8-ball
+GET /api/fun/8ball
+Input: optional question.
+Response fields: success, question, answer, type.
+
+Proposed bot command:
+.8ball <question>
+
+9.2 Pickup line
+GET /api/fun/pickup-line
+No input parameter was shown.
+Response fields: success, line, category.
+
+Proposed bot command:
+.pickup
+
+9.3 Would-you-rather
+GET /api/fun/would-you-rather
+No input parameter was shown.
+Response fields: success, option_a, option_b, question.
+
+Proposed bot command:
+.wouldyourather
+
+9.4 Affirmation
+GET /api/fun/affirmation
+No input parameter was shown.
+Response fields: success, affirmation, creator.
+
+Proposed bot command:
+.affirm
+
+9.5 Reverse text
+GET /api/fun/reverse
+Input: required text.
+Response fields: success, original, reversed, creator.
+
+Proposed bot command:
+.reverse <text>
+
+9.6 Binary converter
+GET /api/fun/binary
+Input: required text or binary; optional action. The sample action was:
+encode
+
+Response fields:
+- success
+- action
+- original
+- result
+- creator
+
+Proposed bot command:
+.binary <text>
+
+Supported action values (including whether decode is supported) must be tested before implementation.
+
+9.7 Roast
+GET /api/fun/roast
+Input: optional name. The sample used Alex.
+Response fields: success, name, roast, note.
+
+Proposed bot command:
+.roast <name>
+
+The fun endpoints were shown returning HTTP 200 in the user's examples.
+
+=====================================================================
+10. ADULT VIDEO SEARCH EXAMPLES — XVideos AND REDTUBE
+=====================================================================
+
+These examples are adult-site search responses. They are NOT YouTube endpoints and must remain separate from general video downloaders and YouTube.
+
+10.1 XVideos
+
+The user supplied a search-style response using the query:
+"nature documentary"
+
+Observed response fields:
+- success
+- query
+- title
+- thumbnail
+- video_url
+- quality
+- page_url
+- creator
+- powered_by
+
+The sample result was from XVideos. It included a thumbnail, a direct video URL, quality, and page URL.
+
+Exact NyxAPIs route, method, and parameter names are not confirmed in the retained record. Direct media URLs may expire or be signed; do not assume they are permanent.
+
+10.2 RedTube
+
+The user supplied a RedTube search response using:
+- query: "stepmom"
+- page: 1
+
+Observed response fields:
+- success
+- query
+- page
+- count
+- total
+- results[]
+- creator
+- powered_by
+
+Each result object included:
+- id
+- title
+- url
+- thumbnail
+- duration
+- views
+- rating
+
+The sample reported:
+- count: 20
+- total: 429
+
+The user explicitly referred to this feature as:
+.redtube
+
+Exact NyxAPIs route and parameter names are not confirmed in the retained record.
+
+Any future adult-content command must be separately categorized, opt-in, age-restricted, and compliant with applicable law and provider/site terms. Do not place it in a general video or YouTube category.
+
+=====================================================================
+11. YOUTUBE STATUS
+=====================================================================
+
+No user-supplied example in this endpoint discussion confirms a NyxAPIs YouTube endpoint.
+
+XVideos and RedTube results are not YouTube results.
+
+Before claiming YouTube support, obtain and test a specific YouTube endpoint. Search, metadata, and download capabilities should be verified separately.
+
+=====================================================================
+12. ALL EXACT URLS RETAINED FROM THE API DISCUSSION
+=====================================================================
+
+Provider website:
+https://apis.nyxtechs.net/
+
+WormGPT endpoint:
+https://apis.nyxtechs.net/api/ai/wormgpt
+
+Dictionary pronunciation audio:
+https://api.dictionaryapi.dev/media/pronunciations/en/serendipity-au.mp3
+
+Dictionary source:
+https://en.wiktionary.org/wiki/serendipity
+
+GitHub repositories in the search response:
+https://github.com/nestjs/nest
+https://github.com/Binaryify/NeteaseCloudMusicApi
+https://github.com/BrainJS/brain.js
+https://github.com/forwardemail/supertest
+https://github.com/reactioncommerce/reaction
+
+Exact API paths supplied as paths (not expanded into invented full URLs):
+/api/tools/tempmail
+/api/country-info
+/api/fun/8ball
+/api/fun/pickup-line
+/api/fun/would-you-rather
+/api/fun/affirmation
+/api/fun/reverse
+/api/fun/binary
+/api/fun/roast
+
+Exact NyxAPIs routes for dictionary, JavaScript obfuscator, fake Free Fire, GitHub search, XVideos search, and RedTube search were not confirmed in the retained conversation record. Do not fabricate full URLs for them.
+
+=====================================================================
+13. PROPOSED COMMAND IDEAS — NOT APPROVED OR IMPLEMENTED
+=====================================================================
+
+- .reverse <text>
+- .binary <text>
+- .roast <name>
+- .8ball <question>
+- .pickup
+- .wouldyourather
+- .affirm
+- .redtube <query> — adult category, opt-in/restricted
+
+Other command names remain proposals. The user wants to go endpoint by endpoint, so confirm command names and behavior as each endpoint is reviewed.
+
+=====================================================================
+14. IMPLEMENTATION AND CHANGE BOUNDARIES
+=====================================================================
+
+For every endpoint, record:
+1. Exact full URL/path and HTTP method.
+2. Required and optional parameters.
+3. Authentication method.
+4. Complete successful response.
+5. Error responses and HTTP status codes.
+6. Rate limits/quota and timeout behavior.
+7. Proposed bot command and output.
+8. Whether the feature belongs in a general, tools, downloader, or restricted category.
+
+Do not invent endpoint routes or parameter names.
+Do not assume a sample response proves all fields are always present.
+Do not hard-code secrets.
+Do not implement endpoints until the user explicitly approves them.
+Do not modify menus, handlers, or source code as part of this documentation task.
+
+END OF DRAFT 3
