@@ -123,7 +123,7 @@ export default {
     await client.sendMessage(m.chat, { react: { text: '⌛', key: m.key } }).catch(() => {});
 
     try {
-      const response = await xvideos.videos.search(input, 1);
+      const response = await xvideos.videos.search({ k: input, page: 1 });
       const videos = Array.isArray(response) ? response : response?.videos;
       const items = safeResults(Array.isArray(videos) ? videos : []);
 
