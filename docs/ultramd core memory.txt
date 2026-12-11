@@ -92,10 +92,10 @@ The user then asked to:
 Draft 1 is the initial concept stage. It does not authorize implementation.
 
 Saved repository file:
-docs/drafts/theme-system-draft-1.md
+docs/drafts/theme-system-draft-1.txt
 
 URL:
-https://github.com/johntezali56/UltraTech-MD/blob/main/docs/drafts/theme-system-draft-1.md
+https://github.com/johntezali56/UltraTech-MD/blob/main/docs/drafts/theme-system-draft-1.txt
 
 ======================================================================
 3. THEME STUDIO — DRAFT 2 (DETAILED PLAN)
@@ -255,10 +255,10 @@ IMPLEMENTATION SEQUENCE (NOT APPROVED YET)
 7. Review exact diff before any merge/deployment.
 
 Saved repository file:
-docs/drafts/theme-system-draft-2.md
+docs/drafts/theme-system-draft-2.txt
 
 URL:
-https://github.com/johntezali56/UltraTech-MD/blob/main/docs/drafts/theme-system-draft-2.md
+https://github.com/johntezali56/UltraTech-MD/blob/main/docs/drafts/theme-system-draft-2.txt
 
 ======================================================================
 4. TECHAI / AI PROVIDER TESTING
@@ -447,9 +447,9 @@ Known user working preferences relevant to this repository:
 ======================================================================
 
 CONFIRMED DOCUMENTATION SAVED IN THE REPOSITORY
-1. docs/drafts/theme-system-draft-1.md
+1. docs/drafts/theme-system-draft-1.txt
    - Initial Theme Studio concept: Bold Serif + Neon Separator, approx. 40 concepts, 10 main themes.
-2. docs/drafts/theme-system-draft-2.md
+2. docs/drafts/theme-system-draft-2.txt
    - Detailed theme plan: components, independent customization, individual user scope, preview/save/random/share, catalogue, proposed commands, architecture, findings, implementation sequence.
 
 GitHub save operations returned successful commit SHAs:
@@ -529,8 +529,8 @@ At the start of a future session:
 
 Useful project links:
 - Repository: https://github.com/johntezali56/UltraTech-MD
-- Draft 1: https://github.com/johntezali56/UltraTech-MD/blob/main/docs/drafts/theme-system-draft-1.md
-- Draft 2: https://github.com/johntezali56/UltraTech-MD/blob/main/docs/drafts/theme-system-draft-2.md
+- Draft 1: https://github.com/johntezali56/UltraTech-MD/blob/main/docs/drafts/theme-system-draft-1.txt
+- Draft 2: https://github.com/johntezali56/UltraTech-MD/blob/main/docs/drafts/theme-system-draft-2.txt
 - Cobalt API: https://api.cobalt.tools/
 - NyxTech WormGPT endpoint: https://apis.nyxtechs.net/api/ai/wormgpt
 - Quranpedia ayah/book test endpoint: https://api.quranpedia.net/v1/ayah/1/1/book/568
@@ -548,20 +548,20 @@ PRIVATE REPOSITORY / DOCUMENTATION LOCATION
 - Default branch: main
 - The private repository was verified as private.
 - The three planning documents removed from the public repository were restored in this private repository:
-  - docs/drafts/theme-system-draft-1.md
-  - docs/drafts/theme-system-draft-2.md
+  - docs/drafts/theme-system-draft-1.txt
+  - docs/drafts/theme-system-draft-2.txt
   - docs/ultramd core memory.txt
 - The master continuity prompt is this file: docs/ultramd core memory.txt. When the user says "the prompt txt that covers everything", this is the file they mean. Update this existing file; do not create a second prompt.txt unless explicitly requested.
 - A new NyxAPIs integration inventory was created:
-  - docs/drafts/nyxapi-integration-draft-3.md
-  - URL: https://github.com/johntezali56/UltraTech-MD-backup-/blob/main/docs/drafts/nyxapi-integration-draft-3.md
+  - docs/drafts/nyxapi-integration-draft-3.txt
+  - URL: https://github.com/johntezali56/UltraTech-MD-backup-/blob/main/docs/drafts/nyxapi-integration-draft-3.txt
 - Draft 3 is planning documentation only. No bot source code was changed.
 
 PUBLIC HISTORY CLEANUP STATUS
 - Public repository: johntezali56/UltraTech-MD
 - Public main was rewritten to commit 735786d3c5089c3f0e1d05892578e8a84d47a3ce after removing these paths from reachable history:
-  - docs/drafts/theme-system-draft-1.md
-  - docs/drafts/theme-system-draft-2.md
+  - docs/drafts/theme-system-draft-1.txt
+  - docs/drafts/theme-system-draft-2.txt
   - docs/ultramd core memory.txt
 - The three files were restored in the private backup repository.
 - The public branches and tag were retained during the local filter-repo rewrite; main was force-updated and verified to match the rewritten SHA.
@@ -575,7 +575,7 @@ NYXAPIS — THIRD INTEGRATION DRAFT
 - The site showed 84 requests used of a 300 request limit when the user supplied the screenshot/text; these values can change.
 - The user wants to examine providers/endpoints one by one. Record each candidate first; do not implement source code until explicitly approved.
 - Draft 3 records the user-supplied endpoint examples, request/response fields, proposed command names, unconfirmed paths, and safety notes:
-  https://github.com/johntezali56/UltraTech-MD-backup-/blob/main/docs/drafts/nyxapi-integration-draft-3.md
+  https://github.com/johntezali56/UltraTech-MD-backup-/blob/main/docs/drafts/nyxapi-integration-draft-3.txt
 
 NYXAPIS ENDPOINTS / CAPABILITIES SHARED BY USER
 
@@ -639,3 +639,49 @@ WORKFLOW FOR CONTINUED NYXAPIS RESEARCH
 - Before coding, test status codes, malformed responses, missing/null fields, timeouts, quota/rate limits, and provider errors.
 - Keep API keys configurable and out of committed files.
 - The current task is endpoint discovery/documentation. Do not edit bot source, command handlers, menus, or runtime behavior without the user's explicit approval.
+
+
+======================================================================
+LATEST UPDATE — NYXAPIS CONVERSATION RECORD AND TXT FILES
+======================================================================
+
+The user clarified that Draft 3 should not be only a short endpoint summary. They want the API discussion preserved as a conversation record, including every URL/link they sent, endpoint examples, response fields, and the order/details of the discussion, as completely as the available conversation record allows.
+
+Important accuracy rule:
+- The exact raw transcript was not fully available to the repository-writing tools. Do not claim the saved record is a byte-for-byte transcript.
+- Draft 3 was expanded into a detailed plain-text conversation/research record. It includes the exact URLs retrievable from the conversation context, exact endpoint paths, request examples, response fields, known test output, and explicitly marks missing routes as unconfirmed.
+- If the user provides additional original messages or links, append them verbatim to the record rather than compressing or paraphrasing them.
+
+Updated plain-text documentation files in the private backup repository:
+- docs/drafts/theme-system-draft-1.txt
+- docs/drafts/theme-system-draft-2.txt
+- docs/drafts/nyxapi-integration-draft-3.txt
+- docs/ultramd core memory.txt (this file; already .txt)
+
+The old .md draft copies are being retired. Use the .txt paths above going forward.
+
+Exact URLs retained in the NyxAPIs record:
+- https://apis.nyxtechs.net/
+- https://apis.nyxtechs.net/api/ai/wormgpt
+- https://api.dictionaryapi.dev/media/pronunciations/en/serendipity-au.mp3
+- https://en.wiktionary.org/wiki/serendipity
+- https://github.com/nestjs/nest
+- https://github.com/Binaryify/NeteaseCloudMusicApi
+- https://github.com/BrainJS/brain.js
+- https://github.com/forwardemail/supertest
+- https://github.com/reactioncommerce/reaction
+
+Exact endpoint paths recorded:
+- /api/tools/tempmail
+- /api/country-info
+- /api/fun/8ball
+- /api/fun/pickup-line
+- /api/fun/would-you-rather
+- /api/fun/affirmation
+- /api/fun/reverse
+- /api/fun/binary
+- /api/fun/roast
+
+NyxAPIs endpoint paths for dictionary, JavaScript obfuscator, fake Free Fire, GitHub search, XVideos, and RedTube were not present in the retained exact message record. Do not invent them or expand them into full URLs. The detailed Draft 3 record contains the available response schemas and uncertainty notes.
+
+No application source code was modified as part of this documentation update.
