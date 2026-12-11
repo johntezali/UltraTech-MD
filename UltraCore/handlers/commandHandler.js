@@ -247,21 +247,10 @@ function registerCommand(sourceName, run, metadata = {}, category = 'Other') {
   const isAdultCommand = String(category).toLowerCase() === 'adult' || legacyCategory === 'adult menu';
   const targetCategory = legacyCategoryTargets[legacyCategory] || category;
 
-  // Keep the first implementation when command files overlap. Category
-  // metadata determines its menu placement without creating legacy buckets.
-  if (commands[name]) {
-    if (!isAdultCommand && commandCategories.Adult?.includes(name)) return;
-    if (isAdultCommand || metadata.__addCategoryOnDuplicate === true) {
-      const bucket = commandCategories[targetCategory] || (commandCategories[targetCategory] = []);
-      if (!bucket.includes(name)) bucket.push(name);
-      if (isAdultCommand) {
-        for (const [key, entries] of Object.entries(commandCategories)) {
-          if (key !== 'Adult') commandCategories[key] = entries.filter(entry => entry !== name);
-        }
-      }
-    }
-    return;
-  }
+  // A command has one canonical category: the first registration in
+  // commands-order.json wins. Fallback feature copies must never add it to
+  // another category, or full-menu variants will list it more than once.
+  if (commands[name]) return;
   // Only explicitly selected UltraTech-MD developer commands are restricted.
   // The wrapper sits at registration level, so aliases receive the same protection.
   const DEVELOPER_ONLY_COMMANDS = new Set([
@@ -393,12 +382,12 @@ export const commandsReady = (async () => {
           const exported = result.default || result;
           const registerFallback = item => {
             if (item?.name && typeof item.run === 'function') {
-              registerCommand(item.name, item.run, { ...item, __addCategoryOnDuplicate: true }, category);
+              registerCommand(item.name, item.run, item, category);
             }
           };
           if (Array.isArray(exported)) exported.forEach(registerFallback);
           else if (typeof exported === 'function') {
-            registerCommand(path.basename(entry, '.js'), exported, { __addCategoryOnDuplicate: true }, category);
+            registerCommand(path.basename(entry, '.js'), exported, {}, category);
           } else registerFallback(exported);
         } catch (error) {
           console.log(`Failed to load fallback feature ${directory}/${entry}:`, error.message);
