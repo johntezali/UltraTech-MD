@@ -1,4 +1,5 @@
 import xvideos from '@rodrigogs/xvideos';
+import { ButtonV2 } from '@whiskeysockets/baileys';
 import { sendInteractive } from '../../libraries/sendInteractive.js';
 import { cypherxPlatformDownload, cleanFilename } from '../../libraries/ultratechdownlod.js';
 
@@ -35,19 +36,22 @@ function safeResults(items) {
     }));
 }
 
-function formatResults(items, prefix) {
-  const rows = items.map((item, index) => ({
-    title: (index + 1) + '. ' + item.title.slice(0, 60),
-    rowId: prefix + 'xvideos ' + (index + 1),
-    description: [item.duration, item.watchCount ? item.watchCount.toLocaleString('en-US') + ' views' : ''].filter(Boolean).join(' · ').slice(0, 72)
-  }));
-  return {
-    title: 'XVIDEOS SEARCH',
-    text: 'Choose a video by tapping a result below, or reply to this message with its number (1-' + items.length + ').',
-    footer: 'Results expire after 10 minutes · UltraTech-MD',
-    buttonText: 'Select a video',
-    sections: [{ title: 'Search results', rows }]
-  };
+async function sendResultButtons(client, chat, items, prefix, quoted) {
+  // ButtonV2 uses the same WhatsApp button layout as the main menu and update prompts.
+  // Keep each message to three choices for broad WhatsApp client compatibility.
+  for (let offset = 0; offset < items.length; offset += 3) {
+    const buttons = new ButtonV2(client);
+    const group = items.slice(offset, offset + 3);
+    const end = offset + group.length;
+    buttons.setBody('╭─❏ 「 XVIDEOS SEARCH 」\\n│ Tap a video button to download it, or reply to this message with its number.\\n│ Results ' + (offset + 1) + '-' + end + ' of ' + items.length + '\\n╰───────────────')
+      .setFooter('Results expire after 10 minutes · UltraTech-MD');
+    for (let index = offset; index < end; index++) {
+      const item = items[index];
+      const label = (index + 1) + '. ' + item.title.slice(0, 48);
+      buttons.addButton(label, prefix + 'xvideos ' + (index + 1));
+    }
+    await buttons.send(chat, { userJid: client.user?.id || '', quoted });
+  }
 }
 
 export default {
@@ -144,7 +148,7 @@ export default {
         }
       }
 
-      await client.sendMessage(m.chat, formatResults(items, commandPrefix), { quoted: m });
+      await sendResultButtons(client, m.chat, items, commandPrefix, m);
       await client.sendMessage(m.chat, { react: { text: '✅', key: m.key } }).catch(() => {});
     } catch (error) {
       console.error('[XVideos Search]', error);
