@@ -429,6 +429,7 @@ export default async (context) => {
         models: {
             groq: [runtimeEnv.GROQ_MODEL || process.env.GROQ_MODEL || 'openai/gpt-oss-120b'],
             gemini: [runtimeEnv.GEMINI_MODEL || process.env.GEMINI_MODEL || 'gemini-2.0-flash'],
+            agnes: [runtimeEnv.AGNES_MODEL || process.env.AGNES_MODEL || 'agnes-2.5-flash'],
         },
         visionModels: {
             groq: runtimeEnv.GROQ_VISION_MODEL || process.env.GROQ_VISION_MODEL || 'meta-llama/llama-4-scout-17b-16e-instruct',
