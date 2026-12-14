@@ -120,7 +120,7 @@ function geminiProvider(key, models = ['gemini-2.0-flash', 'gemini-1.5-flash']) 
         }
         const parts = data?.candidates?.[0]?.content?.parts || [];
         const text = parts.filter(part => typeof part.text === 'string').map(part => part.text).join('\n').trim();
-        const calls = parts.filter(part => part.functionCall?.name).map((part, index) => ({
+        const calls = parts.filter(part => part.functionCall?.name).slice(0, 1).map((part, index) => ({
             id: `gemini-call-${Date.now()}-${index}`, type: 'function',
             function: { name: part.functionCall.name, arguments: JSON.stringify(part.functionCall.args || {}) },
         }));
