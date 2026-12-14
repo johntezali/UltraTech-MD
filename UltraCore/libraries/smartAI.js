@@ -224,7 +224,7 @@ function buildChain() {
                 runtimeAIConfig.groqKeys?.length ? runtimeAIConfig.groqKeys : [process.env.GROQ_API_KEY],
                 modelsFor('groq', ['llama-3.3-70b-versatile', 'llama-3.1-8b-instant']));
         } else if (name === 'gemini') addGemini();
-        else if (name === 'agnes' && (runtimeAIConfig.agnesKey || AI_API_KEY)) addOpenAI('agnes', AI_URL, [runtimeAIConfig.agnesKey || AI_API_KEY], AI_MODELS);
+        else if (name === 'agnes' && (runtimeAIConfig.agnesKey || AI_API_KEY)) addOpenAI('agnes', AI_URL, [runtimeAIConfig.agnesKey || AI_API_KEY], modelsFor('agnes', AI_MODELS));
         else if (name === 'openai' && process.env.OPENAI_API_KEY) addOpenAI('openai', 'https://api.openai.com/v1/chat/completions', [process.env.OPENAI_API_KEY], modelsFor('openai', ['gpt-4o-mini']));
         else if (name === 'openrouter' && process.env.OPENROUTER_API_KEY) addOpenAI('openrouter', 'https://openrouter.ai/api/v1/chat/completions', [process.env.OPENROUTER_API_KEY], modelsFor('openrouter', ['openrouter/auto', 'openrouter/free']));
         else if (name === 'gateway' && GATEWAY_KEY) addOpenAI('gateway', 'https://ai-gateway.vercel.sh/v1/chat/completions', [GATEWAY_KEY], modelsFor('gateway', ['groq/llama-3.1-8b-instant', 'openai/gpt-4o-mini']));
