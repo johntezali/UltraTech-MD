@@ -91,7 +91,7 @@ function geminiProvider(key, models = ['gemini-2.0-flash', 'gemini-1.5-flash']) 
         for (const message of messages.filter(item => item.role !== 'system')) {
             if (message.role === 'tool') {
                 contents.push({ role: 'user', parts: [{ functionResponse: {
-                    name: message.name || message.tool_call_id || 'tool',
+                    name: message.name || messages.flatMap(item => item.tool_calls || []).find(call => call.id === message.tool_call_id)?.function?.name || 'tool',
                     response: { result: String(message.content || '') },
                 } }] });
                 continue;
@@ -154,7 +154,7 @@ function geminiProvider(key, models = ['gemini-2.0-flash', 'gemini-1.5-flash']) 
     };
 }
 
-// Prexzy — KEYLESS default text API. It returns { status, response }.// Prexzy — KEYLESS default text API. It returns { status, response }.// Prexzy — KEYLESS default text API. It returns { status, response }.
+// Prexzy — KEYLESS default text API. It returns { status, response }.
 function prexzyProvider() {
     return {
         name: 'prexzy',
@@ -256,7 +256,6 @@ function buildChain() {
 }
 
 /* ------------------------------------------------------------------ *
- * Conversation memory/* ------------------------------------------------------------------ *
  * Conversation memory
  * ------------------------------------------------------------------ */
 const memory = new Map();
@@ -399,8 +398,9 @@ async function chatCompletion({ messages = [], tools = [], maxTokens = 700, temp
         if (hasImage && !provider.supportsVision) continue;
         if (wantsTools && typeof provider.callRaw !== 'function') continue;
         let models = provider.models || [];
-        if (model && provider.name === 'groq' && model !== 'openai/gpt-oss-120b') {
-            models = [runtimeAIConfig.visionModels?.groq || model];
+        if (model && model !== 'openai/gpt-oss-120b') {
+            if (provider.name === 'groq') models = [runtimeAIConfig.visionModels?.groq || model];
+            else if (provider.name === 'gemini') models = [runtimeAIConfig.visionModels?.gemini || model];
         }
         for (const selectedModel of models) {
             try {
@@ -492,11 +492,12 @@ function getLastAIError() {
 }
 
 function getAIStatus() {
+    const providers = buildChain();
     return {
-        primary: AI_PROVIDER,
-        configured: Boolean(AI_API_KEY),
-        model: AI_MODELS[0],
-        chain: buildChain().map(provider => provider.name),
+        primary: providers[0]?.name || AI_PROVIDER,
+        configured: providers.some(provider => provider.key && provider.key !== 'keyless'),
+        model: providers[0]?.models?.[0] || AI_MODELS[0],
+        chain: providers.map(provider => provider.name),
         lastError: getLastAIError(),
         failures: lastProviderFailures.map(failure => ({ ...failure })),
     };
@@ -505,10 +506,10 @@ function getAIStatus() {
 function getProviderInfo() {
     const chain = buildChain();
     return {
-        provider: AI_PROVIDER,
-        key: AI_API_KEY ? 'configured' : '',
-        url: AI_URL,
-        models: AI_MODELS,
+        provider: chain[0]?.name || AI_PROVIDER,
+        key: chain.some(provider => provider.key && provider.key !== 'keyless') ? 'configured' : '',
+        url: chain[0]?.name === 'agnes' ? AI_URL : '',
+        models: chain[0]?.models || AI_MODELS,
         chain: chain.map(p => p.name),
     };
 }
