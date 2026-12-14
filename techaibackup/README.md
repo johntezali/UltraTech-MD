@@ -1,27 +1,30 @@
 # TechAI Backup
 
-Snapshot of the existing UltraTech-MD TechAI implementation before the SmartAI engine migration.
+Rollback snapshot of the existing, readable TechAI implementation in this private repository, captured before the SmartAI migration.
 
-- Source repository: https://github.com/johntezali56/UltraTech-MD
+- Source repository: https://github.com/johntezali56/UltraTech-MD-backup-
 - Source branch: main
-- Backup repository: https://github.com/johntezali56/UltraTech-MD-backup-
-- Backup purpose: preserve the previous TechAI command/runtime implementation for rollback and reference.
-- No SmartAI code is included in this snapshot.
-- Shared runtime dependencies such as the database configuration, settings module, credentials module, and message transport helpers remain in their original project locations.
+- Backup folder: `techaibackup/`
+- Purpose: preserve the previous TechAI command, runtime, Groq adapter, command deduplication guard, developer access helper, and package configuration for rollback/reference.
 
 ## Snapshot files
 
 | Original project path | Source blob SHA |
 |---|---|
-| `UltraCore/features/ai/ultratechai.js` | `7bdfa7a38e85d0445d36ea34270c97a17fea8e6a` |
-| `UltraCore/runtime-features/ultratechai.js` | `8903f62811e5f4768f847eb56df8826933106f01` |
-| `UltraCore/libraries/groqChat.js` | `03185772f430dee2de19c2948ac1d47d77b0227e` |
-| `UltraCore/libraries/ultratechaiCommandGuard.js` | `e4b0067d1ff6db04d15c35adc488425a0b30b78f` |
-| `UltraCore/libraries/developerAccess.js` | `c6c9a2de391c1594cbed44be200f5db9b86ffbc4` |
-| `package.json` | `87ba1a853e7ddc597621976a32bcbd9f9c42600e` |
+| `UltraCore/features/ai/ultratechai.js` | `14133e0fda47366969fcba837a3602fd01be25fa` |
+| `UltraCore/runtime-features/ultratechai.js` | `6bb3ce10d8e62a39e11275b52fa9109530c5a2d9` |
+| `UltraCore/libraries/groqChat.js` | `619b98f25e2d6812785ef109a3f312643bbdf1fa` |
+| `UltraCore/libraries/ultratechaiCommandGuard.js` | `a89541bbf852a6aaccd717b5560ba520c480c370` |
+| `UltraCore/libraries/developerAccess.js` | `13c81710c1a054f749b9fbd14ec6d80ae1926993` |
+| `package.json` | `57c6f3b2b656d22e57420cd0240aa29634472dc5` |
 
-## Notes
+## Existing behavior preserved in this snapshot
 
-The active TechAI command currently toggles the runtime feature. The runtime implementation contains the existing Groq-backed conversation flow and stores conversation turns through the project's database configuration. This backup preserves those files unchanged.
+- Developer-only `.techai on/off` control.
+- Existing runtime conversation flow, history, and tool actions.
+- Existing Groq model/key rotation adapter.
+- Existing developer authorization and duplicate-command protection.
 
-The uploaded SmartAI module contains a hardcoded provider credential. That credential is intentionally not copied into this backup or any repository commit. Revoke/rotate it and configure the replacement through the host environment.
+Shared project services (database/configuration, credentials loading, Baileys transport, and message helpers) remain in their original locations and are not duplicated here.
+
+The uploaded SmartAI module contains a hardcoded provider credential. It is intentionally excluded from this backup. Revoke/rotate that credential and configure any replacement through the host environment.
