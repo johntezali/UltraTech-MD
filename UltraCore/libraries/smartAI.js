@@ -1,35 +1,19 @@
 /**
- * Smart AI helper — multi-provider, self-healing AI with conversation memory.
+ * SmartAI — primary multi-provider engine for UltraTech-MD TechAI.
  *
- * Priority chain (first success wins):
- *   1. The provider set by `.chatbotapi` (the managed CONFIG block below)
- *   2. Any provider whose API key is present in the environment
- *        GROQ_API_KEY, GEMINI_API_KEY, OPENAI_API_KEY,
- *        OPENROUTER_API_KEY, AI_GATEWAY_API_KEY
- *   3. Prexzy (KEYLESS) — default provider when no user API key is configured.
- *   4. Pollinations (KEYLESS) — final backup so the bot never goes silent.
- *
- * The block between BEGIN AI CONFIG and END AI CONFIG is rewritten by
- * the `.chatbotapi` command. Do not remove the marker comments.
+ * Provider order is supplied by TECHAI_PROVIDER_ORDER, followed by any
+ * remaining configured providers, then keyless Prexzy and Pollinations.
+ * The module also exposes tool-calling, vision, image generation, memory,
+ * and provider diagnostics. Secrets are read from the host environment.
  */
 import axios from 'axios';
 
-// ┌──────────────────────────────────────────────────────────────────────┐
-// │ DIRECT AGNES CONFIG                                                   │
-// │ Paste your Agnes secret between the quotes if you want file-based     │
-// │ configuration. Leave empty to use AGNES_API_KEY from the environment. │
-// │ Never paste the real key into a public commit or screenshot.          │
-// └──────────────────────────────────────────────────────────────────────┘
-const AGNES_API_KEY_FILE = '';
-const AGNES_MODEL_FILE = 'agnes-2.5-flash';
+const AGNES_MODEL = process.env.AGNES_MODEL || 'agnes-2.5-flash';
 
-// ===== BEGIN AI CONFIG (managed by .chatbotapi) =====
-// Agnes is the default Pasqua AI provider.
-const AI_PROVIDER = 'agnes';
-const AI_API_KEY  = process.env.AGNES_API_KEY || '';
-const AI_URL      = 'https://apihub.agnes-ai.com/v1/chat/completions';
-const AI_MODELS   = [AGNES_MODEL_FILE || process.env.AGNES_MODEL || 'agnes-2.5-flash'];
-// ===== END AI CONFIG =====
+const AI_PROVIDER = process.env.SMARTAI_PROVIDER || 'agnes';
+const AI_API_KEY = process.env.AGNES_API_KEY || '';
+const AI_URL = 'https://apihub.agnes-ai.com/v1/chat/completions';
+const AI_MODELS = [AGNES_MODEL];
 
 const MAX_TURNS  = 12;
 // Shorter per-attempt timeout so a slow/stalled provider fails fast and the
@@ -240,7 +224,7 @@ function buildChain() {
                 runtimeAIConfig.groqKeys?.length ? runtimeAIConfig.groqKeys : [process.env.GROQ_API_KEY],
                 modelsFor('groq', ['llama-3.3-70b-versatile', 'llama-3.1-8b-instant']));
         } else if (name === 'gemini') addGemini();
-        else if (name === 'agnes' && AI_API_KEY) addOpenAI('agnes', AI_URL, [AI_API_KEY], AI_MODELS);
+        else if (name === 'agnes' && (runtimeAIConfig.agnesKey || AI_API_KEY)) addOpenAI('agnes', AI_URL, [runtimeAIConfig.agnesKey || AI_API_KEY], AI_MODELS);
         else if (name === 'openai' && process.env.OPENAI_API_KEY) addOpenAI('openai', 'https://api.openai.com/v1/chat/completions', [process.env.OPENAI_API_KEY], modelsFor('openai', ['gpt-4o-mini']));
         else if (name === 'openrouter' && process.env.OPENROUTER_API_KEY) addOpenAI('openrouter', 'https://openrouter.ai/api/v1/chat/completions', [process.env.OPENROUTER_API_KEY], modelsFor('openrouter', ['openrouter/auto', 'openrouter/free']));
         else if (name === 'gateway' && GATEWAY_KEY) addOpenAI('gateway', 'https://ai-gateway.vercel.sh/v1/chat/completions', [GATEWAY_KEY], modelsFor('gateway', ['groq/llama-3.1-8b-instant', 'openai/gpt-4o-mini']));
@@ -484,7 +468,7 @@ async function generateImage(prompt, { width = 1024, height = 1024, size, ratio 
 
 // Internal-only accessor: returns the existing Agnes credential without logging it.
 function getAgnesApiKey() {
-    return String(process.env.AGNES_API_KEY || '').trim();
+    return String(runtimeAIConfig.agnesKey || process.env.AGNES_API_KEY || '').trim();
 }
 
 function getLastAIError() {
