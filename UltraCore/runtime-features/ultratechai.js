@@ -911,7 +911,6 @@ export default async (context) => {
     }
 
     try {
-        const history = getHistory(m.sender);    try {
         const history = getHistory(m.sender);
         const lastRepo = getLastRepo(m.sender);
         let userContent = body || (pendingImageBuf ? 'Please inspect the attached image and explain what you see.' : documentContext ? 'Please inspect the attached file.' : 'What can you help me with?');
