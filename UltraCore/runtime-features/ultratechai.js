@@ -424,6 +424,7 @@ export default async (context) => {
         providerOrder: _providerOrder,
         groqKeys: _groqKeys,
         geminiKey: _geminiKey,
+        agnesKey: String(_credentials.AGNES_API_KEY || runtimeEnv.AGNES_API_KEY || process.env.AGNES_API_KEY || '').trim(),
         models: {
             groq: [runtimeEnv.GROQ_MODEL || process.env.GROQ_MODEL || 'openai/gpt-oss-120b'],
             gemini: [runtimeEnv.GEMINI_MODEL || process.env.GEMINI_MODEL || 'gemini-2.0-flash'],
