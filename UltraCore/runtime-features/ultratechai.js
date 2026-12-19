@@ -332,7 +332,7 @@ export default async (context) => {
     const { client, m, body: msgBody, isDev, Owner, itsMe, settings } = context;
 
     // Honor the TechAI toggle even when this feature is invoked by the self-chat fast path.
-    if (settings && !isTechAIEnabled(settings)) return;
+    if (settings && !isTechAIEnabled(settings)) { console.info('[ULTRATECHAI] skipped: TechAI disabled'); return; }
 
     const chatId = m.chat || m.key?.remoteJid || '';
     const botNum = (client.user?.id || '').split(':')[0].split('@')[0].replace(/\D/g, '');
@@ -340,6 +340,7 @@ export default async (context) => {
     const senderNum = (m.sender || m.key?.participant || '').split(':')[0].split('@')[0].replace(/\D/g, '');
 
     if (!chatId || chatId.endsWith('@g.us') || chatId === 'status@broadcast') {
+        console.info('[ULTRATECHAI] skipped: unsupported chat', { hasChatId: Boolean(chatId), isGroup: chatId.endsWith?.('@g.us'), isStatus: chatId === 'status@broadcast' });
         if (chatId && isChatEnabled(chatId)) setChatEnabled(chatId, false);
         return;
     }
@@ -354,7 +355,7 @@ export default async (context) => {
     // Baileys can emit our own outgoing messages as append events. Only process
     // fromMe messages when the owner is deliberately chatting in the bot's own
     // self-chat; never let messages sent to a contact re-enter UltraTechAI.
-    if (m.key?.fromMe && !isPairedSelfChat) return;
+    if (m.key?.fromMe && !isPairedSelfChat) { console.info('[ULTRATECHAI] skipped: outgoing non-self-chat message'); return; }
 
     const rawSender = senderNum || chatNum;
     // Deduplicate repeated Baileys upsert/append deliveries without throttling real user messages.
@@ -377,7 +378,8 @@ export default async (context) => {
 
     // UltraTechAI is private to the configured developer. Incoming developer DMs are
     // allowed; outgoing messages to other chats are still rejected above.
-    if (!isOwnerSession) return;
+    if (!isOwnerSession) { console.warn('[ULTRATECHAI] skipped: developer authorization failed', { fromMe: Boolean(m.key?.fromMe), isPairedSelfChat, isDeveloperDirectChat, hasSender: Boolean(senderNum), hasChat: Boolean(chatNum) }); return; }
+    console.info('[ULTRATECHAI] accepted developer message', { selfChat: isPairedSelfChat, directChat: isDeveloperDirectChat });
     const chatKey = getChatKey(m);
 
     const fullText = (
@@ -404,7 +406,7 @@ export default async (context) => {
 
     // Automatic replies to other people's DMs are removed.
     // A private chat must opt in individually; the owner's verified self-chat is always active.
-    if (!isPairedSelfChat && !isDeveloperDirectChat && !isChatEnabled(chatId)) return;
+    if (!isPairedSelfChat && !isDeveloperDirectChat && !isChatEnabled(chatId)) { console.info('[ULTRATECHAI] skipped: chat not opted in'); return; }
 
     // Never process the bot's own outgoing messages as fresh prompts.
     if (m.key?.fromMe && !isPairedSelfChat) return;
@@ -435,7 +437,7 @@ export default async (context) => {
     };
     const innerMsg = unwrapMsg(m.message);
 
-    if (!body && !quotedContext && !innerMsg?.imageMessage && !innerMsg?.documentMessage && !innerMsg?.audioMessage && !m.quoted) return;
+    if (!body && !quotedContext && !innerMsg?.imageMessage && !innerMsg?.documentMessage && !innerMsg?.audioMessage && !m.quoted) { console.info('[ULTRATECHAI] skipped: empty text/media payload'); return; }
 
     let keysMod = {};
     try {
@@ -467,8 +469,6 @@ export default async (context) => {
         || cleanKey(process.env.CLOUDFLARE_MODEL)
         || '@cf/deepseek-ai/deepseek-v4.1-flash-1017';
     const GEMINI_KEY = cleanKey(keysMod.GEMINI_API_KEY) || cleanKey(process.env.GEMINI_API_KEY);
-    const OPENAI_KEY = cleanKey(keysMod.OPENAI_API_KEY) || cleanKey(process.env.OPENAI_API_KEY);
-    const OPENROUTER_KEY = cleanKey(keysMod.OPENROUTER_API_KEY) || cleanKey(process.env.OPENROUTER_API_KEY);
     const XAI_KEY = cleanKey(keysMod.XAI_API_KEY) || cleanKey(process.env.XAI_API_KEY);
     const GH_TOKEN = cleanKey(keysMod.GITHUB_TOKEN) || cleanKey(process.env.GITHUB_TOKEN) || cleanKey(process.env.GH_TOKEN);
     const TAVILY_KEY = cleanKey(keysMod.TAVILY_API_KEY) || cleanKey(process.env.TAVILY_API_KEY);
@@ -487,16 +487,11 @@ export default async (context) => {
     
     const GROQ_MODEL_POOL = [...new Set([FAST_MODEL, SMART_MODEL])];
     
-    const OPENROUTER_MODELS = asModelList(keysMod.OPENROUTER_MODELS, [
-        'cognitivecomputations/dolphin-mistral-24b-venice-edition:free',
-        'nousresearch/hermes-3-llama-3.1-405b:free',
-        'mistralai/mistral-nemo:free'
-    ]);
     const XAI_MODELS = asModelList(keysMod.XAI_MODELS, [keysMod.XAI_MODEL || 'grok-3-mini']);
-    const OPENAI_MODELS = asModelList(keysMod.OPENAI_MODELS, [keysMod.OPENAI_MODEL || 'gpt-4o-mini']);
 
-    if (!GROQ_KEY && !GEMINI_KEY && !OPENAI_KEY && !OPENROUTER_KEY && !XAI_KEY && !(CLOUDFLARE_API_TOKEN && CLOUDFLARE_ACCOUNT_ID)) {
-        await sendUltraTechMessage(client, m.chat, { text: boxWrap('missing AI keys in env/.env 🙄 configure Cloudflare, OPENROUTER, XAI, GEMINI, GROQ, or OPENAI first.', 'ULTRATECHAI') });
+    if (!GROQ_KEY && !GEMINI_KEY && !XAI_KEY && !(CLOUDFLARE_API_TOKEN && CLOUDFLARE_ACCOUNT_ID)) {
+        console.error('[ULTRATECHAI] no configured provider credentials', { cloudflareToken: Boolean(CLOUDFLARE_API_TOKEN), cloudflareAccount: Boolean(CLOUDFLARE_ACCOUNT_ID), groq: Boolean(GROQ_KEY), xai: Boolean(XAI_KEY), gemini: Boolean(GEMINI_KEY) });
+        await sendUltraTechMessage(client, m.chat, { text: boxWrap('missing AI keys in env/.env — configure Cloudflare, Groq, xAI, or Gemini.', 'ULTRATECHAI') });
         return;
     }
 
@@ -956,6 +951,8 @@ export default async (context) => {
     const needsTools = (isOwnerSession && isFileGenIntent(body)) || (hasSearch && isSearchIntent(body)) || (canUseGithub && (isGithubIntent(body) || wantsGithubUpload));
 
     let lastProviderError = '';
+    const providerErrors = [];
+    const recordProviderError = (message) => { if (message) { providerErrors.push(String(message)); lastProviderError = String(message); console.error('[ULTRATECHAI PROVIDER]', message); } };
     let usedModelName = '';
         const GEMINI_MODELS = asModelList(keysMod.GEMINI_MODELS, ['gemini-2.5-flash', 'gemini-2.5-flash-lite']);
 
@@ -985,59 +982,6 @@ export default async (context) => {
     }
 
     async function callUncensoredAndFallbackProviders(msgs, toolsRanOut) {
-        if (OPENROUTER_KEY) {
-            for (const orModel of OPENROUTER_MODELS) {
-                try {
-                    const orMessages = msgs.map(x => ({ ...x }));
-                    for (let turn = 0; turn < MAX_TOOL_TURNS; turn++) {
-                        const payload = { model: orModel, messages: orMessages, max_tokens: 2048 };
-                        if (needsTools) {
-                            payload.tools = tools;
-                            payload.tool_choice = 'auto';
-                            payload.parallel_tool_calls = false;
-                        }
-                        const orRes = await fetch('https://openrouter.ai/api/v1/chat/completions', {
-                            method: 'POST',
-                            headers: {
-                                'Authorization': `Bearer ${OPENROUTER_KEY}`,
-                                'Content-Type': 'application/json',
-                                'HTTP-Referer': 'https://github.com/johntezali56',
-                                'X-Title': 'UltraTechAI'
-                            },
-                            body: JSON.stringify(payload)
-                        });
-                        const orData = await orRes.json().catch(() => ({}));
-                        if (!orRes.ok) {
-                            lastProviderError = `OpenRouter (${orModel}): ${orData.error?.message || orRes.status}`;
-                            break;
-                        }
-                        const choice = orData.choices?.[0];
-                        if (!choice) break;
-                        if (choice.finish_reason === 'tool_calls' && choice.message?.tool_calls?.length) {
-                            const tc = choice.message.tool_calls[0];
-                            let args = {};
-                            try { args = JSON.parse(tc.function.arguments || '{}'); } catch {}
-                            let result = '';
-                            try { result = await executeTool(tc.function.name, args); }
-                            catch { result = 'ran into an error 😒'; }
-                            if (toolsRanOut) toolsRanOut.push(result);
-                            orMessages.push(choice.message);
-                            orMessages.push({ role: 'tool', tool_call_id: tc.id, content: String(result) });
-                            continue;
-                        }
-                        const txt = choice.message?.content?.trim();
-                        if (txt) {
-                            usedModelName = orModel.split('/').pop();
-                            return txt;
-                        }
-                        break;
-                    }
-                } catch (e) {
-                    lastProviderError = `OpenRouter error: ${e.message}`;
-                }
-            }
-        }
-
         if (XAI_KEY) {
             try {
                 const xMessages = msgs.map(x => ({ ...x }));
@@ -1058,7 +1002,7 @@ export default async (context) => {
                     });
                     const xData = await xRes.json().catch(() => ({}));
                     if (!xRes.ok) {
-                        lastProviderError = `Grok: ${xData.error?.message || xRes.status}`;
+                        recordProviderError(`Grok: ${xData.error?.message || xRes.status}`);
                         break;
                     }
                     const choice = xData.choices?.[0];
@@ -1083,7 +1027,7 @@ export default async (context) => {
                     break;
                 }
             } catch (e) {
-                lastProviderError = `Grok error: ${e.message}`;
+                recordProviderError(`Grok error: ${e.message}`);
             }
         }
 
@@ -1132,7 +1076,7 @@ export default async (context) => {
                     const { res: gRes, model: gUsed } = await fetchGeminiWithFallback(gPayload);
                     const gData = await gRes.json().catch(() => ({}));
                     if (!gRes.ok) {
-                        lastProviderError = `Gemini: ${gData.error?.message || gRes.status}`;
+                        recordProviderError(`Gemini: ${gData.error?.message || gRes.status}`);
                         break;
                     }
 
@@ -1171,70 +1115,10 @@ export default async (context) => {
                     break;
                 }
             } catch (e) {
-                lastProviderError = `Gemini error: ${e.message}`;
+                recordProviderError(`Gemini error: ${e.message}`);
             }
         }
 
-        if (OPENAI_KEY) {
-            try {
-                const openaiUrl = 'https://api.openai.com/v1/chat/completions';
-                const oMessages = msgs.map((x, idx, arr) => {
-                    const isLastUser = idx === arr.length - 1 && x.role === 'user';
-                    if (isLastUser && pendingImageBuf && !wantsGithubUpload) {
-                        return {
-                            role: 'user',
-                            content: [
-                                { type: 'text', text: String(x.content) },
-                                { type: 'image_url', image_url: { url: `data:${pendingImageMime};base64,${pendingImageBuf.toString('base64')}` } }
-                            ]
-                        };
-                    }
-                    return x;
-                });
-
-                for (let oTurn = 0; oTurn < MAX_TOOL_TURNS; oTurn++) {
-                    const oPayload = { model: OPENAI_MODELS[0], messages: oMessages, max_tokens: 2048 };
-                    if (needsTools) {
-                        oPayload.tools = tools;
-                        oPayload.tool_choice = 'auto';
-                    }
-                    const oRes = await fetch(openaiUrl, {
-                        method: 'POST',
-                        headers: { 'Authorization': `Bearer ${OPENAI_KEY}`, 'Content-Type': 'application/json' },
-                        body: JSON.stringify(oPayload)
-                    });
-                    const oData = await oRes.json().catch(() => ({}));
-                    if (!oRes.ok) {
-                        lastProviderError = `OpenAI: ${oData.error?.message || oRes.status}`;
-                        break;
-                    }
-                    const oChoice = oData.choices && oData.choices[0];
-                    if (oChoice && oChoice.finish_reason === 'tool_calls' && oChoice.message?.tool_calls?.length) {
-                        const tc = oChoice.message.tool_calls[0];
-                        let args = {};
-                        try { args = JSON.parse(tc.function.arguments || '{}'); } catch {}
-                        let toolResult = '';
-                        try {
-                            toolResult = await executeTool(tc.function.name, args);
-                            if (toolsRanOut) toolsRanOut.push(toolResult);
-                        } catch {
-                            toolResult = 'ran into an error 😒';
-                        }
-                        oMessages.push(oChoice.message);
-                        oMessages.push({ role: 'tool', tool_call_id: tc.id, content: toolResult });
-                        continue;
-                    }
-                    const txt = oChoice && oChoice.message && oChoice.message.content ? oChoice.message.content.trim() : '';
-                    if (txt) {
-                        usedModelName = OPENAI_MODELS[0];
-                        return txt;
-                    }
-                    break;
-                }
-            } catch (e) {
-                lastProviderError = `OpenAI error: ${e.message}`;
-            }
-        }
         return null;
     }
 
@@ -1344,7 +1228,9 @@ export default async (context) => {
 
         // Cloudflare Workers AI is the preferred provider when its account and token are configured.
         // The OpenAI-compatible endpoint preserves the existing tool-call execution loop.
+        if (!CLOUDFLARE_API_TOKEN || !CLOUDFLARE_ACCOUNT_ID) console.warn('[ULTRATECHAI] Cloudflare skipped: missing token/account ID', { tokenConfigured: Boolean(CLOUDFLARE_API_TOKEN), accountConfigured: Boolean(CLOUDFLARE_ACCOUNT_ID) });
         if (!finalReply && CLOUDFLARE_API_TOKEN && CLOUDFLARE_ACCOUNT_ID) {
+            console.info('[ULTRATECHAI] Cloudflare request starting', { model: CLOUDFLARE_MODEL, toolsEnabled: needsTools });
             for (let turn = 0; turn < MAX_TOOL_TURNS; turn++) {
                 try {
                     const cfPayload = { model: CLOUDFLARE_MODEL, messages: turnMessages, max_tokens: 2048 };
@@ -1361,12 +1247,12 @@ export default async (context) => {
                     });
                     const cfData = await cfRes.json().catch(() => ({}));
                     if (!cfRes.ok) {
-                        lastProviderError = `Cloudflare AI (${cfRes.status}): ${cfData?.error?.message || cfData?.errors?.[0]?.message || 'request failed'}`;
+                        recordProviderError(`Cloudflare AI (${cfRes.status}): ${cfData?.error?.message || cfData?.errors?.[0]?.message || 'request failed'}`);
                         break;
                     }
                     const cfChoice = cfData.choices?.[0];
                     if (!cfChoice) {
-                        lastProviderError = 'Cloudflare AI returned an empty completion';
+                        recordProviderError('Cloudflare AI returned an empty completion');
                         break;
                     }
                     if (cfChoice.finish_reason === 'tool_calls' && cfChoice.message?.tool_calls?.length) {
@@ -1397,7 +1283,7 @@ export default async (context) => {
                     }
                     break;
                 } catch (cfError) {
-                    lastProviderError = `Cloudflare AI error: ${cfError?.message || 'request failed'}`;
+                    recordProviderError(`Cloudflare AI error: ${cfError?.message || 'request failed'}`);
                     break;
                 }
             }
@@ -1435,7 +1321,7 @@ export default async (context) => {
                             }
                         }
                     }
-                    finalReply = `something went wrong 😒 (${err?.error?.message || `HTTP ${res.status}`})`;
+                    recordProviderError(`Groq (${res.status}): ${err?.error?.message || 'request failed'}`);
                     break;
                 }
 
@@ -1468,7 +1354,7 @@ export default async (context) => {
             }
         }
 
-        if (!finalReply && (OPENROUTER_KEY || XAI_KEY || GEMINI_KEY || OPENAI_KEY)) {
+        if (!finalReply && (XAI_KEY || GEMINI_KEY)) {
             const fallbackExtReply = await callUncensoredAndFallbackProviders(turnMessages, toolsRan);
             if (fallbackExtReply) {
                 finalReply = stripEmbeddedFuncTags(fallbackExtReply);
@@ -1478,7 +1364,7 @@ export default async (context) => {
         if (!finalReply) {
             finalReply = toolsRan.length
                 ? toolsRan.join('\n')
-                : `AI error 😒 (${lastProviderError || 'configure valid Cloudflare, OpenRouter, xAI, Gemini, or Groq credentials in env/.env'})`;
+                : `AI error 😒 (${providerErrors.length ? providerErrors.join(' | ') : (lastProviderError || 'configure valid Cloudflare, Groq, xAI, or Gemini credentials in env/.env')})`;
         }
 
         if (finalReply && toolsRan.length) {
