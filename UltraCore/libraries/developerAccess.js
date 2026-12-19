@@ -13,7 +13,16 @@ const normalize = (value) => {
 const authorizedNumber = '254716637803';
 
 export async function isAuthorizedDeveloper(message, client = null) {
-  const directCandidates = [message?.sender, message?.key?.participant, message?.key?.participantAlt];
+  // Baileys may expose the phone-number JID in remoteJidAlt for LID chats.
+  // Include both primary and alternate JIDs, but authorize only an exact match
+  // to the fixed developer phone number above.
+  const directCandidates = [
+    message?.sender,
+    message?.key?.participant,
+    message?.key?.participantAlt,
+    message?.key?.remoteJid,
+    message?.key?.remoteJidAlt
+  ];
   if (directCandidates.some((candidate) => normalize(candidate) === authorizedNumber)) return true;
 
   const rawSender = directCandidates.find((candidate) => String(candidate || '').endsWith('@lid'));
