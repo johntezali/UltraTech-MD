@@ -14,6 +14,21 @@ export const GROQ_API_KEYS = [...new Set(groqKeys)];
 export const GROQ_API_KEY = GROQ_API_KEYS[0] || '';
 export const OPENROUTER_API_KEY = clean(runtimeEnv.OPENROUTER_API_KEY);
 export const GEMINI_API_KEY = clean(runtimeEnv.GEMINI_API_KEY);
+export const OPENAI_API_KEY = clean(runtimeEnv.OPENAI_API_KEY);
+export const XAI_API_KEY = clean(runtimeEnv.XAI_API_KEY || runtimeEnv.GROK_KEY);
+export const CLOUDFLARE_API_TOKEN = clean(
+  runtimeEnv.CLOUDFLARE_API_TOKEN ||
+  runtimeEnv.CLOUDFLARE_API_KEY ||
+  runtimeEnv.CF_API_TOKEN
+);
+export const CLOUDFLARE_ACCOUNT_ID = clean(
+  runtimeEnv.CLOUDFLARE_ACCOUNT_ID ||
+  runtimeEnv.CF_ACCOUNT_ID
+);
+export const CLOUDFLARE_MODEL = clean(
+  runtimeEnv.CLOUDFLARE_AI_MODEL ||
+  runtimeEnv.CLOUDFLARE_MODEL
+);
 export const SERPER_API_KEY = clean(runtimeEnv.SERPER_API_KEY);
 export const TAVILY_API_KEY = clean(runtimeEnv.TAVILY_API_KEY);
 export const OPENROUTER_MODEL = clean(runtimeEnv.OPENROUTER_MODEL) || 'openai/gpt-oss-120b';
