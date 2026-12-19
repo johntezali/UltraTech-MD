@@ -526,10 +526,8 @@ async function sendStatusLike(client, statusKey, posterJid, settings = {}) {
     // Let WhatsApp finish delivering the status before sending its reaction.
     await new Promise(resolve => setTimeout(resolve, 900));
     let emoji = settings.autolikeemoji;
-    if (!emoji || emoji === 'random') {
-      const choices = ['❤️', '🔥', '😍', '👏', '🥰', '💯', '✨', '🎉', '💚', '🤍', '🫶', '😎'];
-      emoji = choices[Math.floor(Math.random() * choices.length)];
-    }
+    // Default like emoji is 😅; a custom emoji set with the reaction command still wins.
+    if (!emoji || emoji === 'random') emoji = '😅';
     const botJid = client.decodeJid(client.user?.id || '');
     // React using the status key exactly as WhatsApp delivered it (LID or phone JID), and send to
     // every known form of the poster's ID, so the like attaches to the original status.
@@ -1208,7 +1206,7 @@ async function startUltraTech() {
                   const posterJid = resolveStatusPosterJid(mek.key);
                   if (posterJid) {
                     let reactEmoji = autolikeemoji;
-                    if (!reactEmoji || reactEmoji === 'random') { const _e = ['❤️','🩶','🔥','🤍','♦️','🎉','💚','💯','✨','☢️','😍','🎊']; reactEmoji = _e[Math.floor(Math.random() * _e.length)]; }
+                    if (!reactEmoji || reactEmoji === 'random') reactEmoji = '😅';
                     await client.sendMessage(remoteJid, { react: { text: reactEmoji, key: { ...mek.key, participant: posterJid } } }, { statusJidList: [posterJid, nickk] }).catch(() => {});
                   }
                 }
