@@ -42,7 +42,7 @@ check(order.length === wrapperFiles.length, `Command order manifest has ${order.
 
 for (const wrapper of wrapperFiles) {
   const source = fs.readFileSync(wrapper, 'utf8');
-  const match = source.match(/from\s+["']([^"']+)["']/);
+  const match = source.match(/from\s+["']((?:\.{1,2}\/)[^"']+)["']/);
   if (!match) {
     check(/export\s+default\s+(?:\{|async\b|function\b)/.test(source), `Command module has no default export: ${path.relative(root, wrapper)}`);
     const directRelative = path.relative(commandRoot, wrapper).split(path.sep).join('/');

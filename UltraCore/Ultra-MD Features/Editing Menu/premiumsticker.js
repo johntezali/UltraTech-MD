@@ -1,5 +1,5 @@
 import { downloadContentFromMessage } from '@whiskeysockets/baileys';
-import { stickerToPremiumWas } from '../../libraries/premiumSticker.js';
+import { stickerToPremiumWas } from '../../commands/Media/premiumsticker.js';
 
 const _fmt = (msg) => `╭─❏ 「 PREMIUM STICKER 」\n│ ${msg}\n╰───────────────\n> 𝐔𝐥𝐭𝐫𝐚𝐓𝐞𝐜𝐡-𝐌𝐃`;
 
