@@ -5,6 +5,7 @@ import fetch from 'node-fetch';
 import { load as loadHtml } from 'cheerio';
 import { getFileFromGit, updateFileInGit } from './github-agent.js';
 import { isTechAIEnabled } from '../libraries/techaiGate.js';
+import { isAuthorizedDeveloper } from '../libraries/developerAccess.js';
 
 
 const GH_USERNAME = (process.env.GITHUB_REPO || 'johntezali56/UltraTech-MD').split('/')[0] || 'johntezali56';
