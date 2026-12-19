@@ -20,7 +20,12 @@ async function getCachedSettings() {
     if (_s && (now - _sTime) < TTL) return _s;
     if (_sP) return _withTimeout(_sP, _DEFAULTS);
     _sP = (async () => {
-        try { _s = await _withTimeout(getSettings(), null); _sTime = Date.now(); } catch {}
+        // Keep the last known-good settings if a refresh times out or fails, so sync readers
+        // (status autolike/autoview, prefix, mode) never fall back to the all-off defaults.
+        try {
+            const fresh = await _withTimeout(getSettings(), null);
+            if (fresh) { _s = fresh; _sTime = Date.now(); }
+        } catch {}
         _sP = null;
         return _s || _DEFAULTS;
     })();
@@ -68,7 +73,9 @@ async function getCachedBanned() {
 
   function invalidateAllowed() { _al = null; _alTime = 0; _alP = null; }
 
-  function invalidateSettings() { _s = null; _sTime = 0; _sP = null; }
+  // Mark settings stale and reload in the background. The old values stay readable via
+  // getCachedSettingsSync() meanwhile, instead of reverting to _DEFAULTS (autolike: false).
+  function invalidateSettings() { _sTime = 0; _sP = null; getCachedSettings().catch(() => {}); }
 function invalidateSudo() { _su = null; _suTime = 0; _suP = null; }
 function invalidateBanned() { _b = null; _bTime = 0; _bP = null; }
 

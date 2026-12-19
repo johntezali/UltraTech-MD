@@ -537,6 +537,7 @@ async function sendStatusLike(client, statusKey, posterJid, settings = {}) {
     });
     statusLikesSent.add(dedupeKey);
     if (statusLikesSent.size > 500) statusLikesSent.delete(statusLikesSent.values().next().value);
+    console.log(`[AUTOLIKE] Reacted ${emoji} to status ${id} from ${posterJid}`);
     return true;
   } catch (error) {
     console.warn('[AUTOLIKE] Could not react to status:', error?.message || error);
