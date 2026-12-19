@@ -445,14 +445,27 @@ export default async (context) => {
         console.error('[ULTRATECHAI KEYS IMPORT ERROR]', e.message);
     }
 
-    const cleanKey = (val) => (val && !String(val).startsWith('PASTE_') && !String(val).toLowerCase().startsWith('put your')) ? String(val).trim() : '';
+    const cleanKey = (val) => {
+        const value = String(val || '').trim().replace(/^["']|["']$/g, '');
+        if (!value || /^(?:PASTE_|put your|your[_ -]|change[_ -]?me|placeholder)/i.test(value)) return '';
+        return value;
+    };
 
     const getNextGroqKey = keysMod.getNextGroqKey;
     const markKeyFailed = keysMod.markKeyFailed;
     let GROQ_KEY = cleanKey(typeof getNextGroqKey === 'function' ? getNextGroqKey() : '') || cleanKey(process.env.GROQ_KEY_1) || cleanKey(process.env.GROQ_API_KEY);
-    const CLOUDFLARE_API_TOKEN = cleanKey(process.env.CLOUDFLARE_API_TOKEN);
-    const CLOUDFLARE_ACCOUNT_ID = cleanKey(process.env.CLOUDFLARE_ACCOUNT_ID);
-    const CLOUDFLARE_MODEL = cleanKey(process.env.CLOUDFLARE_AI_MODEL) || '@cf/deepseek-ai/deepseek-v4.1-flash-1017';
+    // Accept the canonical names plus common Cloudflare deployment aliases.
+    const CLOUDFLARE_API_TOKEN = cleanKey(keysMod.CLOUDFLARE_API_TOKEN)
+        || cleanKey(process.env.CLOUDFLARE_API_TOKEN)
+        || cleanKey(process.env.CLOUDFLARE_API_KEY)
+        || cleanKey(process.env.CF_API_TOKEN);
+    const CLOUDFLARE_ACCOUNT_ID = cleanKey(keysMod.CLOUDFLARE_ACCOUNT_ID)
+        || cleanKey(process.env.CLOUDFLARE_ACCOUNT_ID)
+        || cleanKey(process.env.CF_ACCOUNT_ID);
+    const CLOUDFLARE_MODEL = cleanKey(keysMod.CLOUDFLARE_MODEL)
+        || cleanKey(process.env.CLOUDFLARE_AI_MODEL)
+        || cleanKey(process.env.CLOUDFLARE_MODEL)
+        || '@cf/deepseek-ai/deepseek-v4.1-flash-1017';
     const GEMINI_KEY = cleanKey(keysMod.GEMINI_API_KEY) || cleanKey(process.env.GEMINI_API_KEY);
     const OPENAI_KEY = cleanKey(keysMod.OPENAI_API_KEY) || cleanKey(process.env.OPENAI_API_KEY);
     const OPENROUTER_KEY = cleanKey(keysMod.OPENROUTER_API_KEY) || cleanKey(process.env.OPENROUTER_API_KEY);
