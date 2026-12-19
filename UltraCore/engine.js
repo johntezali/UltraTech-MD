@@ -531,9 +531,15 @@ async function sendStatusLike(client, statusKey, posterJid, settings = {}) {
       emoji = choices[Math.floor(Math.random() * choices.length)];
     }
     const botJid = client.decodeJid(client.user?.id || '');
-    const key = { remoteJid: 'status@broadcast', id, participant: posterJid };
+    // React using the status key exactly as WhatsApp delivered it (LID or phone JID), and send to
+    // every known form of the poster's ID, so the like attaches to the original status.
+    const rawParticipant = statusKey?.participant || '';
+    const key = { remoteJid: 'status@broadcast', id, participant: rawParticipant || posterJid, fromMe: false };
+    const recipients = [...new Set([posterJid, rawParticipant, botJid].filter(Boolean))];
+    // A like implies the status was viewed, so mark it as read first.
+    await client.readMessages([{ ...key, participant: posterJid }]).catch(() => {});
     await client.sendMessage('status@broadcast', { react: { text: emoji, key } }, {
-      statusJidList: [posterJid, botJid].filter(Boolean)
+      statusJidList: recipients
     });
     statusLikesSent.add(dedupeKey);
     if (statusLikesSent.size > 500) statusLikesSent.delete(statusLikesSent.values().next().value);
